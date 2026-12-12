@@ -1,0 +1,19 @@
+# Dependencias
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Compilados
+client/dist/
+server/dist/
+*.tsbuildinfo
+
+# Base de datos local SQLite
+server/data/*.sqlite
+server/data/*.sqlite-shm
+server/data/*.sqlite-wal
+
+# Entorno y registros
+.env
+.env.local
+*.log
