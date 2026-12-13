@@ -1,3 +1,8 @@
+import { computeGenerativeCoverTiles } from '../components/export/EditionMosaicCover';
+import {
+  buildMonogramSvgMarkup,
+  pickSignatureWordIndex,
+} from '../components/layout/MossaicoBrand';
 import editorialCss from '../renderer/editorial.css?raw';
 import { parseImageBlockContent } from '../renderer/blockRenderer';
 import { serializeTokensToCssBlock } from '../renderer/themeTokens';
@@ -18,6 +23,20 @@ function isSafeExportUrl(url: string): boolean {
   if (/^(https?:\/\/|mailto:|\/|#)/i.test(trimmed)) return true;
   if (/^data:image\/(svg\+xml|png|jpeg|jpg|webp|gif);/i.test(trimmed)) return true;
   return false;
+}
+
+function renderEditorialHeadlineHtml(rawTitle: string): string {
+  const trimmed = rawTitle.trim() || 'Pieza sin título';
+  const words = trimmed.split(/\s+/);
+  const sigIndex = pickSignatureWordIndex(words);
+
+  return words
+    .map((word, idx) =>
+      idx === sigIndex
+        ? `<em class="mossaico-signature-word">${escapeHtml(word)}</em>`
+        : escapeHtml(word)
+    )
+    .join(' ');
 }
 
 /**
@@ -57,7 +76,11 @@ export function renderSafeInlineMarkdownToHtml(raw: string): string {
   return result;
 }
 
-function renderTextOrListHtml(raw: string, wrapTag?: 'p' | 'blockquote' | 'aside', className?: string): string {
+function renderTextOrListHtml(
+  raw: string,
+  wrapTag?: 'p' | 'blockquote' | 'aside',
+  className?: string
+): string {
   const lines = raw.split('\n');
   const nonEmpty = lines.filter((l) => l.trim().length > 0);
 
@@ -104,7 +127,9 @@ function serializeBlockToHtml(block: Block): string {
         captionParts.push(`<span>${escapeHtml(img.caption)}</span>`);
       }
       if (img.credit) {
-        captionParts.push(`<span class="mossaico-block-credit">Crédito: ${escapeHtml(img.credit)}</span>`);
+        captionParts.push(
+          `<span class="mossaico-block-credit">CRÉDITO: ${escapeHtml(img.credit)}</span>`
+        );
       }
 
       const figcaptionHtml =
@@ -123,7 +148,11 @@ function serializeBlockToHtml(block: Block): string {
   }
 }
 
-function serializeArticleToHtml(article: ExportedArticleNode, index: number): string {
+function serializeArticleToHtml(
+  article: ExportedArticleNode,
+  index: number,
+  publicationTitle: string
+): string {
   const blocksHtml = article.blocks
     .slice()
     .sort((a, b) => a.sort_order - b.sort_order)
@@ -138,8 +167,8 @@ function serializeArticleToHtml(article: ExportedArticleNode, index: number): st
 
   return `<article id="article-${escapeHtml(article.id)}" class="mossaico-article">
         <header class="mossaico-article-header">
-          <p class="mossaico-article-index-label">Pieza ${String(index + 1).padStart(2, '0')}</p>
-          <h2 class="mossaico-article-title">${escapeHtml(article.title)}</h2>
+          <p class="mossaico-article-index-label">PIEZA ${String(index + 1).padStart(2, '0')} · ${escapeHtml(publicationTitle)}</p>
+          <h2 class="mossaico-article-title">${renderEditorialHeadlineHtml(article.title)}</h2>
           ${thesisHtml}
         </header>
         <div class="mossaico-article-body">
@@ -153,8 +182,11 @@ export interface HtmlExportOptions {
 }
 
 /**
- * Genera un documento HTML5 100% autocontenido (sin CDNs externos) con tokens CSS
- * y editorial.css embebidos, listo para publicación web u obtención de PDF vía impresión.
+ * Genera un documento HTML5 100% autocontenido (sin llamadas de red ni CDNs externos)
+ * bajo el sistema de diseño "Normativo" (client/design.md):
+ * - Portada generativa de 6 columnas con teselas coloreadas por estado
+ * - Firma tipográfica (una palabra clave en cursiva terracota)
+ * - Pie de exportación con monograma SVG inline + «Compuesto con Mossaico»
  */
 export function buildSelfContainedIssueHtml(
   tree: IssueExportTree,
@@ -171,9 +203,16 @@ export function buildSelfContainedIssueHtml(
   const tokensCssBlock = serializeTokensToCssBlock(tree.theme);
   const formattedDate = new Date(tree.exported_at || Date.now()).toLocaleDateString('es-ES', {
     year: 'numeric',
-    month: 'long',
+    month: 'short',
     day: 'numeric',
   });
+
+  const coverTilesHtml = computeGenerativeCoverTiles(tree.articles)
+    .map(
+      (variant) =>
+        `<div aria-hidden="true" class="mossaico-cover-tile mossaico-cover-tile-${variant}"></div>`
+    )
+    .join('\n          ');
 
   const tocItemsHtml = selectedArticles
     .map(
@@ -185,7 +224,7 @@ export function buildSelfContainedIssueHtml(
     .join('\n          ');
 
   const articlesHtml = selectedArticles
-    .map((art, idx) => serializeArticleToHtml(art, idx))
+    .map((art, idx) => serializeArticleToHtml(art, idx, tree.publication.title))
     .join('\n\n      ');
 
   return `<!DOCTYPE html>
@@ -193,7 +232,7 @@ export function buildSelfContainedIssueHtml(
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="generator" content="Mossaico Editorial Engine v${escapeHtml(tree.schema_version)}" />
+  <meta name="generator" content="Mossaico Editorial Engine v${escapeHtml(tree.schema_version)} (Normativo)" />
   <title>${escapeHtml(tree.publication.title)} — Nº ${tree.issue.issue_number}: ${escapeHtml(tree.issue.title)}</title>
   <style>
 ${tokensCssBlock}
@@ -202,30 +241,40 @@ ${editorialCss}
 
 body {
   margin: 0;
+  padding: 24px;
   background-color: var(--surface-bg);
   color: var(--ink-primary);
+}
+
+@media print {
+  body {
+    padding: 0;
+  }
 }
   </style>
 </head>
 <body>
   <main class="mossaico-editorial-sheet">
     <div class="mossaico-editorial-container">
-      <header class="mossaico-issue-cover">
-        <p class="mossaico-publication-kicker">${escapeHtml(tree.publication.title)}</p>
-        <h1 class="mossaico-issue-title">${escapeHtml(tree.issue.title)}</h1>
-        <div class="mossaico-issue-meta">
-          <span>Edición Nº ${tree.issue.issue_number}</span>
-          <span>•</span>
-          <span>${selectedArticles.length} ${selectedArticles.length === 1 ? 'pieza publicada' : 'piezas publicadas'}</span>
-          <span>•</span>
-          <span>${escapeHtml(formattedDate)}</span>
+      <header class="mossaico-cover-mosaic">
+        <div class="mossaico-cover-card">
+          <p class="mossaico-publication-kicker">${escapeHtml(tree.publication.title)} · EDICIÓN Nº ${String(tree.issue.issue_number).padStart(2, '0')}</p>
+          <h1 class="mossaico-issue-title">${renderEditorialHeadlineHtml(tree.issue.title)}</h1>
+          <div class="mossaico-issue-meta">
+            <span>${selectedArticles.length} ${selectedArticles.length === 1 ? 'PIEZA' : 'PIEZAS'} · ${escapeHtml(formattedDate)}</span>
+            <span style="display:inline-flex;align-items:center;gap:8px;">
+              ${buildMonogramSvgMarkup(22)}
+              <span>MOSSAICO</span>
+            </span>
+          </div>
         </div>
+        ${coverTilesHtml}
       </header>
 
       ${
         selectedArticles.length > 0
           ? `<nav class="mossaico-toc" aria-label="Sumario de la edición">
-        <h2 class="mossaico-toc-heading">Sumario</h2>
+        <h2 class="mossaico-toc-heading">SUMARIO DE LA EDICIÓN</h2>
         <ol class="mossaico-toc-list">
           ${tocItemsHtml}
         </ol>
@@ -234,6 +283,14 @@ body {
       }
 
       ${articlesHtml}
+
+      <footer class="mossaico-colophon">
+        <div class="mossaico-colophon-brand">
+          ${buildMonogramSvgMarkup(24)}
+          <span>Compuesto con Mossaico</span>
+        </div>
+        <span class="mossaico-colophon-tagline">Del fragmento a la edición.</span>
+      </footer>
     </div>
   </main>
 </body>

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FileOutput, Plus } from 'lucide-react';
+import { ArrowRight, Plus } from 'lucide-react';
 import { mossaicoApi } from '../api/mossaicoApi';
 import { AppShell } from '../components/layout/AppShell';
 import { ArticleIndexList } from '../components/planning/ArticleIndexList';
@@ -53,12 +53,12 @@ export const IssuePage: React.FC = () => {
     setBundle(updated);
   };
 
-  const handleCreateArticle = async (e: React.FormEvent, openImmediately = false) => {
+  const handleCreateArticle = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!bundle || !newTitle.trim()) return;
     setCreating(true);
     try {
-      const created = await mossaicoApi.createArticle({
+      await mossaicoApi.createArticle({
         issue_id: bundle.issue.id,
         title: newTitle.trim(),
         thesis: newThesis.trim(),
@@ -66,11 +66,7 @@ export const IssuePage: React.FC = () => {
       });
       setNewTitle('');
       setNewThesis('');
-      if (openImmediately) {
-        navigate(`/articles/${created.article.id}/edit`);
-      } else {
-        await loadActiveIssue();
-      }
+      await loadActiveIssue();
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -97,19 +93,97 @@ export const IssuePage: React.FC = () => {
     await loadActiveIssue();
   };
 
+  // Tesela terracota para incorporar nueva pieza (Sección 7 de design.md: borde 2px blanco, fondo transparente, texto blanco)
+  const newPieceTile = (
+    <section
+      style={{ gridColumn: 'span 2', gridRow: 'span 2' }}
+      aria-labelledby="new-piece-heading"
+      className="mos-tile mos-tile-terracota gap-5"
+    >
+      <div className="space-y-2">
+        <span className="mos-meta text-white">ACCIÓN · NUEVA TESELA</span>
+        <h3
+          id="new-piece-heading"
+          className="font-display font-black text-[clamp(28px,3vw,38px)] leading-[1.02] tracking-[-0.02em] text-white"
+        >
+          Incorporar nueva pieza a la edición
+        </h3>
+      </div>
+
+      <form onSubmit={handleCreateArticle} className="space-y-4">
+        <div className="space-y-1.5">
+          <label
+            htmlFor="new-piece-title"
+            className="block text-[14px] font-semibold text-white"
+          >
+            Titular de trabajo
+          </label>
+          <input
+            id="new-piece-title"
+            type="text"
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+            placeholder="Ej. La retícula como gramática del pensamiento"
+            required
+            className="mos-input-on-terracota"
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <label
+            htmlFor="new-piece-thesis"
+            className="block text-[14px] font-semibold text-white"
+          >
+            Tesis rectora (opcional)
+          </label>
+          <input
+            id="new-piece-thesis"
+            type="text"
+            value={newThesis}
+            onChange={(e) => setNewThesis(e.target.value)}
+            placeholder="Premisa central que sostendrá la pieza..."
+            className="mos-input-on-terracota"
+          />
+        </div>
+
+        <div className="pt-1 flex justify-end">
+          <button
+            type="submit"
+            disabled={creating || !newTitle.trim()}
+            className="mos-pill-btn mos-pill-ink"
+          >
+            <Plus className="w-4 h-4" />
+            <span>{creating ? 'Incorporando...' : 'Crear pieza'}</span>
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+
   return (
     <AppShell
       publicationTitle={bundle?.publication.title}
-      issueBadge={bundle ? `Edición Nº ${bundle.issue.issue_number}` : undefined}
+      issueNumber={bundle?.issue.issue_number}
+      themeMode="light"
     >
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div className="mos-container py-10 space-y-10">
         {loading ? (
-          <div className="bg-white rounded-xl border border-slate-200 p-10 text-center text-sm text-slate-500">
-            Cargando pauta editorial activa...
+          <div className="mos-tile-empty p-12 text-center">
+            <p className="mos-meta">CARGANDO PAUTA EDITORIAL...</p>
           </div>
         ) : error ? (
-          <div className="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-4 text-sm">
-            {error}
+          <div className="rounded-tile bg-mos-ambar text-mos-ink border-2 border-mos-ink p-5 flex items-center justify-between gap-4">
+            <div>
+              <span className="mos-meta block mb-1">AVISO DE CONEXIÓN</span>
+              <p className="font-semibold text-[14px]">{error}</p>
+            </div>
+            <button
+              type="button"
+              onClick={loadActiveIssue}
+              className="mos-pill-btn mos-pill-ink"
+            >
+              Reintentar
+            </button>
           </div>
         ) : (
           bundle && (
@@ -118,64 +192,27 @@ export const IssuePage: React.FC = () => {
                 issue={bundle.issue}
                 publication={bundle.publication}
                 theme={bundle.theme}
+                articles={bundle.articles}
                 articleCounts={counts}
                 onUpdateIssue={handleUpdateIssue}
               />
 
-              {/* Formulario ágil de alta de pieza en el sumario */}
-              <section className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">
-                  Incorporar Nueva Pieza a la Edición
-                </h2>
-                <form
-                  onSubmit={(e) => handleCreateArticle(e, false)}
-                  className="grid grid-cols-1 md:grid-cols-12 gap-3"
-                >
-                  <div className="md:col-span-5">
-                    <input
-                      type="text"
-                      value={newTitle}
-                      onChange={(e) => setNewTitle(e.target.value)}
-                      placeholder="Título preliminar del artículo..."
-                      required
-                      className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-                    />
+              {/* Sumario en mosaico de teselas */}
+              <section className="space-y-4" aria-labelledby="sumario-mosaic-heading">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <h2 id="sumario-mosaic-heading" className="mos-meta">
+                      MOSAICO DE PIEZAS · SECUENCIA DEL SUMARIO ({bundle.articles.length})
+                    </h2>
                   </div>
-                  <div className="md:col-span-5">
-                    <input
-                      type="text"
-                      value={newThesis}
-                      onChange={(e) => setNewThesis(e.target.value)}
-                      placeholder="Tesis o hipótesis inicial (opcional)..."
-                      className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-                    />
-                  </div>
-                  <div className="md:col-span-2 flex gap-2">
-                    <button
-                      type="submit"
-                      disabled={creating || !newTitle.trim()}
-                      className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 disabled:opacity-40 transition-colors"
-                    >
-                      <Plus className="w-4 h-4" />
-                      <span>Crear pieza</span>
-                    </button>
-                  </div>
-                </form>
-              </section>
 
-              {/* Índice ordenado del número */}
-              <section className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                    Sumario e Índice Ordenado ({bundle.articles.length} piezas)
-                  </h2>
                   <button
                     type="button"
                     onClick={() => navigate('/issue/export')}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 underline underline-offset-4"
+                    className="mos-pill-btn mos-pill-paper"
                   >
-                    <FileOutput className="w-3.5 h-3.5" />
-                    <span>Ir a previsualización integral y exportación</span>
+                    <span>Pasar a auditoría y exportación</span>
+                    <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
 
@@ -184,6 +221,7 @@ export const IssuePage: React.FC = () => {
                   onChangeStatus={handleChangeArticleStatus}
                   onReorder={handleReorderArticles}
                   onDelete={handleDeleteArticle}
+                  newPieceTile={newPieceTile}
                 />
               </section>
             </>

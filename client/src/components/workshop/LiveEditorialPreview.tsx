@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { BlockRenderer } from '../../renderer/blockRenderer';
 import { mapTokensToCssVariables } from '../../renderer/themeTokens';
 import { Block, Theme } from '../../types';
+import { EditorialHeadline } from '../layout/MossaicoBrand';
 
 export interface LiveEditorialPreviewProps {
   publicationTitle: string;
@@ -26,29 +27,27 @@ export const LiveEditorialPreview: React.FC<LiveEditorialPreviewProps> = ({
   );
 
   return (
-    <section className="h-full overflow-y-auto bg-slate-200/70 p-4 lg:p-6">
-      <div className="flex items-center justify-between mb-3 px-1">
-        <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
-          Previsualización Editorial en Vivo
-        </span>
-        <span className="text-[11px] font-mono text-slate-500">
-          Tema activo: {theme.name}
-        </span>
+    <section className="h-full overflow-y-auto bg-mos-piedra/65 p-5 lg:p-6">
+      <div className="flex items-center justify-between mb-3">
+        <span className="mos-meta text-mos-ink">PRUEBA DE GALERADA EN VIVO</span>
+        <span className="mos-meta text-mos-ink/80">SISTEMA: {theme.name}</span>
       </div>
 
       <div
         style={cssVars}
-        className="mossaico-editorial-sheet rounded-lg shadow-md border border-slate-300/80 min-h-[calc(100%-2.25rem)]"
+        className="mossaico-editorial-sheet min-h-[calc(100%-2rem)]"
       >
         <div className="mossaico-editorial-container">
           <article className="mossaico-article">
             <header className="mossaico-article-header">
               <p className="mossaico-article-index-label">
-                {publicationTitle} • Edición Nº {issueNumber}
+                {publicationTitle} · Nº {String(issueNumber).padStart(2, '0')}
               </p>
-              <h1 className="mossaico-article-title">
-                {articleTitle.trim() || 'Pieza sin título'}
-              </h1>
+              <EditorialHeadline
+                as="h1"
+                text={articleTitle}
+                className="mossaico-article-title"
+              />
               {articleThesis.trim() && (
                 <p className="mossaico-article-thesis">{articleThesis.trim()}</p>
               )}

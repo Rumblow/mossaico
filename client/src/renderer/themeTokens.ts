@@ -1,35 +1,38 @@
 import { Theme, ThemeTokens } from '../types';
 
+/**
+ * Tokens por defecto del sistema visual "Normativo" (client/design.md)
+ */
 export const DEFAULT_THEME_TOKENS: ThemeTokens = {
   surfaces: {
-    background: '#FFFFFF',
-    surface_subtle: '#F8FAFC',
-    surface_callout: '#F1F5F9',
-    border: '#E2E8F0',
+    background: '#FAF6EC',
+    surface_subtle: '#EFE9D8',
+    surface_callout: '#E6DFCC',
+    border: '#111827',
   },
   ink: {
-    primary: '#0F172A',
-    secondary: '#334155',
-    muted: '#64748B',
-    inverse: '#FFFFFF',
+    primary: '#111827',
+    secondary: '#262F3F',
+    muted: '#424B5A',
+    inverse: '#FAF6EC',
   },
   accent: {
-    brand: '#1E293B',
-    highlight: '#475569',
+    brand: '#C2562E',
+    highlight: '#111827',
   },
   typography: {
-    font_family_serif: 'Newsreader, Georgia, Cambria, "Times New Roman", Times, serif',
-    font_family_sans: 'Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-    font_family_mono: '"JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace',
+    font_family_serif: '"Fraunces", Georgia, serif',
+    font_family_sans: '"Inter", system-ui, sans-serif',
+    font_family_mono: '"JetBrains Mono", ui-monospace, monospace',
     scale_ratio: 1.25,
     base_font_size: '16px',
-    line_height_reading: 1.65,
-    line_height_heading: 1.15,
+    line_height_reading: 1.62,
+    line_height_heading: 1.02,
   },
   spacing: {
-    unit: '4px',
+    unit: '8px',
     content_max_width: '720px',
-    block_gap: '20px',
+    block_gap: '24px',
     page_margin: '48px',
   },
 };
@@ -39,26 +42,29 @@ export function resolveThemeTokens(input?: Theme | ThemeTokens | string | null):
     return DEFAULT_THEME_TOKENS;
   }
 
+  let parsed: ThemeTokens | null = null;
+
   if (typeof input === 'string') {
     try {
-      return JSON.parse(input) as ThemeTokens;
+      parsed = JSON.parse(input) as ThemeTokens;
     } catch {
       return DEFAULT_THEME_TOKENS;
     }
-  }
-
-  if ('tokens_json' in input) {
+  } else if ('tokens_json' in input) {
     if (input.tokens) {
-      return input.tokens;
+      parsed = input.tokens;
+    } else {
+      try {
+        parsed = JSON.parse(input.tokens_json) as ThemeTokens;
+      } catch {
+        return DEFAULT_THEME_TOKENS;
+      }
     }
-    try {
-      return JSON.parse(input.tokens_json) as ThemeTokens;
-    } catch {
-      return DEFAULT_THEME_TOKENS;
-    }
+  } else {
+    parsed = input;
   }
 
-  return input;
+  return parsed ?? DEFAULT_THEME_TOKENS;
 }
 
 export function mapTokensToCssVariables(

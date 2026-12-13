@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Check } from 'lucide-react';
 import { mossaicoApi } from '../api/mossaicoApi';
 import { AppShell } from '../components/layout/AppShell';
 import { BlockEditorList } from '../components/workshop/BlockEditorList';
@@ -59,7 +59,6 @@ export const ArticleWorkshopPage: React.FC = () => {
     };
   }, [loadWorkshop]);
 
-  // Autoguardado con debounce (< 700ms, cumpliendo ventana < 3s RNF-07) para título y tesis
   const scheduleArticleSave = (nextTitle: string, nextThesis: string) => {
     if (!id) return;
     setSyncStatus('saving');
@@ -101,7 +100,6 @@ export const ArticleWorkshopPage: React.FC = () => {
     }
   };
 
-  // Edición reactiva inmediata (< 16ms en preview) + autoguardado con debounce por bloque
   const handleLocalChangeBlockContent = (blockId: string, nextContent: string) => {
     setBlocks((prev) =>
       prev.map((b) => (b.id === blockId ? { ...b, content: nextContent } : b))
@@ -207,68 +205,91 @@ export const ArticleWorkshopPage: React.FC = () => {
     }
   };
 
+  const selectStateStyle =
+    status === 'ready'
+      ? 'bg-mos-verde text-white border-mos-ink'
+      : status === 'draft'
+        ? 'bg-mos-ambar text-mos-ink border-mos-ink'
+        : 'bg-mos-piedra text-mos-ink border-mos-ink';
+
   return (
     <AppShell
       publicationTitle={workshop?.publication.title}
-      issueBadge={workshop ? `Edición Nº ${workshop.issue.issue_number}` : undefined}
+      issueNumber={workshop?.issue.issue_number}
+      themeMode="light"
       syncStatus={syncStatus}
     >
       {loading ? (
-        <div className="p-10 text-center text-sm text-slate-500">
-          Abriendo taller de redacción y síntesis...
+        <div className="mos-container py-12">
+          <div className="mos-tile-empty p-12 text-center">
+            <p className="mos-meta">ABRIENDO TALLER DE COMPOSICIÓN...</p>
+          </div>
         </div>
       ) : error || !workshop ? (
-        <div className="max-w-3xl mx-auto p-8">
-          <div className="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-4 text-sm">
-            {error || 'No se encontró la pieza solicitada.'}
+        <div className="mos-container py-12">
+          <div className="rounded-tile bg-mos-ambar text-mos-ink border-2 border-mos-ink p-5">
+            <span className="mos-meta block mb-1">AVISO DE TALLER</span>
+            <p className="font-semibold">{error || 'Pieza no disponible.'}</p>
           </div>
         </div>
       ) : (
-        <div className="flex flex-col h-[calc(100vh-3.5rem)]">
-          {/* Subcabecera del artículo: retorno a pauta, título editable y selector de estado */}
-          <div className="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-col lg:h-[calc(100vh-70px)]">
+          {/* Subcabecera normativa del Taller */}
+          <div className="bg-mos-paper border-b-2 border-mos-ink px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3 flex-1 min-w-[260px]">
-              <Link
-                to="/issue"
-                className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-900 shrink-0"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
+              <Link to="/issue" className="mos-pill-btn mos-pill-paper !px-4 shrink-0">
+                <ArrowLeft className="w-4 h-4" />
                 <span>Pauta</span>
               </Link>
-              <span className="text-slate-300">|</span>
+
+              <label htmlFor="workshop-title-input" className="sr-only">
+                Titular de la pieza
+              </label>
               <input
+                id="workshop-title-input"
                 type="text"
                 value={title}
                 onChange={(e) => handleTitleChange(e.target.value)}
-                placeholder="Título del artículo..."
-                className="w-full font-serif text-xl font-bold text-slate-900 focus:outline-none focus:underline decoration-slate-300 underline-offset-4"
+                placeholder="Titular de la pieza..."
+                className="w-full min-h-[44px] bg-transparent font-display font-black text-[clamp(22px,2.5vw,32px)] leading-tight tracking-[-0.02em] text-mos-ink px-2"
               />
             </div>
 
-            <div className="flex items-center gap-2.5">
-              <label htmlFor="workshop-status-select" className="text-xs text-slate-500">
-                Estado editorial:
+            <div className="flex flex-wrap items-center gap-2">
+              <label htmlFor="workshop-status-select" className="mos-meta">
+                ESTADO:
               </label>
               <select
                 id="workshop-status-select"
                 value={status}
                 onChange={(e) => handleStatusChange(e.target.value as ArticleStatus)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border focus:outline-none focus:ring-2 focus:ring-slate-900 ${
-                  status === 'ready'
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                    : status === 'draft'
-                      ? 'bg-amber-50 text-amber-800 border-amber-300'
-                      : 'bg-slate-100 text-slate-700 border-slate-300'
-                }`}
+                className={`min-h-[44px] px-4 rounded-full border-2 font-mono text-[12px] uppercase tracking-wider font-medium cursor-pointer ${selectStateStyle}`}
               >
-                <option value="idea">Idea (idea)</option>
-                <option value="draft">Borrador en redacción (draft)</option>
-                <option value="ready">Listo para edición (ready)</option>
+                <option value="idea" className="bg-mos-paper text-mos-ink">
+                  IDEA
+                </option>
+                <option value="draft" className="bg-mos-paper text-mos-ink">
+                  BORRADOR · DRAFT
+                </option>
+                <option value="ready" className="bg-mos-paper text-mos-ink">
+                  LISTO · READY
+                </option>
               </select>
+
+              {status !== 'ready' && (
+                <button
+                  type="button"
+                  onClick={() => handleStatusChange('ready')}
+                  className="mos-pill-btn mos-pill-primary"
+                >
+                  <Check className="w-4 h-4" />
+                  <span>Aprobar como listo</span>
+                </button>
+              )}
             </div>
           </div>
 
-          {/* Mesa de trabajo tripartita: Síntesis | Editor Modular | Vista Previa en Vivo */}
+          {/* Mesa tripartita del Taller: Síntesis | Bloques | Galerada */}
           <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-0 overflow-hidden">
             <div className="lg:col-span-3 h-full overflow-y-auto">
               <SynthesisPanel
@@ -282,7 +303,7 @@ export const ArticleWorkshopPage: React.FC = () => {
               />
             </div>
 
-            <div className="lg:col-span-4 h-full overflow-y-auto p-4 sm:p-5 bg-slate-50 border-r border-slate-200">
+            <div className="lg:col-span-4 h-full overflow-y-auto p-5 bg-mos-paper border-r-2 border-mos-ink">
               <BlockEditorList
                 blocks={blocks}
                 onLocalChangeContent={handleLocalChangeBlockContent}

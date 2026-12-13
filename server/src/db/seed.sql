@@ -3,37 +3,37 @@
 
 INSERT INTO themes (id, name, tokens_json, is_default) VALUES (
     'theme-editorial-normativo',
-    'Mossaico Editorial Normativo',
+    'Normativo',
     '{
       "surfaces": {
-        "background": "#FFFFFF",
-        "surface_subtle": "#F8FAFC",
-        "surface_callout": "#F1F5F9",
-        "border": "#E2E8F0"
+        "background": "#FAF6EC",
+        "surface_subtle": "#EFE9D8",
+        "surface_callout": "#E6DFCC",
+        "border": "#111827"
       },
       "ink": {
-        "primary": "#0F172A",
-        "secondary": "#334155",
-        "muted": "#64748B",
-        "inverse": "#FFFFFF"
+        "primary": "#111827",
+        "secondary": "#262F3F",
+        "muted": "#424B5A",
+        "inverse": "#FAF6EC"
       },
       "accent": {
-        "brand": "#1E293B",
-        "highlight": "#475569"
+        "brand": "#C2562E",
+        "highlight": "#111827"
       },
       "typography": {
-        "font_family_serif": "Newsreader, Georgia, Cambria, ''Times New Roman'', Times, serif",
-        "font_family_sans": "Inter, system-ui, -apple-system, BlinkMacSystemFont, ''Segoe UI'', Roboto, sans-serif",
-        "font_family_mono": "''JetBrains Mono'', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+        "font_family_serif": "\"Fraunces\", Georgia, serif",
+        "font_family_sans": "\"Inter\", system-ui, sans-serif",
+        "font_family_mono": "\"JetBrains Mono\", ui-monospace, monospace",
         "scale_ratio": 1.25,
         "base_font_size": "16px",
-        "line_height_reading": 1.65,
-        "line_height_heading": 1.15
+        "line_height_reading": 1.62,
+        "line_height_heading": 1.02
       },
       "spacing": {
-        "unit": "4px",
+        "unit": "8px",
         "content_max_width": "720px",
-        "block_gap": "20px",
+        "block_gap": "24px",
         "page_margin": "48px"
       }
     }',
@@ -97,7 +97,7 @@ INSERT INTO blocks (id, article_id, block_type, content, sort_order) VALUES
     'blk-005',
     'art-001',
     'image',
-    '{"src":"data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 800 360%27%3E%3Crect width=%27800%27 height=%27360%27 fill=%27%23F8FAFC%27/%3E%3Crect x=%2740%27 y=%2740%27 width=%27720%27 height=%27280%27 rx=%278%27 fill=%27%23FFFFFF%27 stroke=%27%23CBD5E1%27 stroke-width=%272%27/%3E%3Crect x=%2780%27 y=%27120%27 width=%27170%27 height=%27120%27 rx=%276%27 fill=%27%23F1F5F9%27 stroke=%27%2364748B%27/%3E%3Ctext x=%27165%27 y=%27175%27 font-family=%27Georgia,serif%27 font-size=%2716%27 fill=%27%230F172A%27 text-anchor=%27middle%27%3E1. S%C3%ADntesis%3C/text%3E%3Ctext x=%27165%27 y=%27200%27 font-family=%27sans-serif%27 font-size=%2712%27 fill=%27%23475569%27 text-anchor=%27middle%27%3ETesis + Notas%3C/text%3E%3Crect x=%27315%27 y=%27120%27 width=%27170%27 height=%27120%27 rx=%276%27 fill=%27%23F1F5F9%27 stroke=%27%2364748B%27/%3E%3Ctext x=%27400%27 y=%27175%27 font-family=%27Georgia,serif%27 font-size=%2716%27 fill=%27%230F172A%27 text-anchor=%27middle%27%3E2. Bloques%3C/text%3E%3Ctext x=%27400%27 y=%27200%27 font-family=%27sans-serif%27 font-size=%2712%27 fill=%27%23475569%27 text-anchor=%27middle%27%3ESem%C3%A1ntica limpia%3C/text%3E%3Crect x=%27550%27 y=%27120%27 width=%27170%27 height=%27120%27 rx=%276%27 fill=%27%231E293B%27/%3E%3Ctext x=%27635%27 y=%27175%27 font-family=%27Georgia,serif%27 font-size=%2716%27 fill=%27%23FFFFFF%27 text-anchor=%27middle%27%3E3. Edici%C3%B3n%3C/text%3E%3Ctext x=%27635%27 y=%27200%27 font-family=%27sans-serif%27 font-size=%2712%27 fill=%27%23CBD5E1%27 text-anchor=%27middle%27%3EHTML / PDF / JSON%3C/text%3E%3Cline x1=%27255%27 y1=%27180%27 x2=%27310%27 y2=%27180%27 stroke=%27%23334155%27 stroke-width=%272%27/%3E%3Cline x1=%27490%27 y1=%27180%27 x2=%27545%27 y2=%27180%27 stroke=%27%23334155%27 stroke-width=%272%27/%3E%3C/svg%3E","alt":"Diagrama del flujo modular de edición de Mossaico: Síntesis, Bloques Semánticos y Edición","caption":"Figura 1: Cadena editorial continua entre síntesis vinculada, composición semántica y publicación.","credit":"Gabinete Gráfico Mossaico"}',
+    '{"src":"data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 800 340%27%3E%3Crect width=%27800%27 height=%27340%27 fill=%27%23FAF6EC%27/%3E%3Crect x=%2728%27 y=%2728%27 width=%27744%27 height=%27284%27 rx=%2712%27 fill=%27%23FAF6EC%27 stroke=%27%23111827%27 stroke-width=%272%27/%3E%3Crect x=%2764%27 y=%27100%27 width=%27200%27 height=%27140%27 rx=%2712%27 fill=%27%23D9D2BF%27/%3E%3Ctext x=%27164%27 y=%27162%27 font-family=%27Georgia,serif%27 font-weight=%27900%27 font-size=%2720%27 fill=%27%23111827%27 text-anchor=%27middle%27%3E01 %C2%B7 S%C3%ADntesis%3C/text%3E%3Ctext x=%27164%27 y=%27192%27 font-family=%27monospace%27 font-size=%2712%27 fill=%27%23111827%27 text-anchor=%27middle%27%3ETESIS + NOTAS%3C/text%3E%3Crect x=%27300%27 y=%27100%27 width=%27200%27 height=%27140%27 rx=%2712%27 fill=%27%23F0B93B%27/%3E%3Ctext x=%27400%27 y=%27162%27 font-family=%27Georgia,serif%27 font-weight=%27900%27 font-size=%2720%27 fill=%27%23111827%27 text-anchor=%27middle%27%3E02 %C2%B7 Teselas%3C/text%3E%3Ctext x=%27400%27 y=%27192%27 font-family=%27monospace%27 font-size=%2712%27 fill=%27%23111827%27 text-anchor=%27middle%27%3EBLOQUES SEM%C3%81NTICOS%3C/text%3E%3Crect x=%27536%27 y=%27100%27 width=%27200%27 height=%27140%27 rx=%2712%27 fill=%27%232F855A%27/%3E%3Ctext x=%27636%27 y=%27162%27 font-family=%27Georgia,serif%27 font-weight=%27900%27 font-size=%2720%27 fill=%27%23FFFFFF%27 text-anchor=%27middle%27%3E03 %C2%B7 Edici%C3%B3n%3C/text%3E%3Ctext x=%27636%27 y=%27192%27 font-family=%27monospace%27 font-size=%2712%27 fill=%27%23FFFFFF%27 text-anchor=%27middle%27%3EMOSAICO LISTO%3C/text%3E%3Crect x=%27272%27 y=%27158%27 width=%2720%27 height=%2720%27 rx=%273%27 fill=%27%23C2562E%27/%3E%3Crect x=%27508%27 y=%27158%27 width=%2720%27 height=%2720%27 rx=%273%27 fill=%27%23C2562E%27/%3E%3C/svg%3E","alt":"Diagrama de ensamblaje por teselas en Mossaico: Síntesis, Bloques Semánticos y Edición","caption":"Figura 1: Del fragmento a la edición — ensamblaje normativo de teselas semánticas.","credit":"Taller Gráfico Mossaico"}',
     4
 ),
 (

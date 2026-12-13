@@ -2,8 +2,286 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   Mossaico — Sistema de Diseño "Normativo" (Fuente de verdad: client/design.md)
+   ========================================================================== */
+
+:root {
+  /* Paleta base */
+  --mos-ink: #111827;
+  --mos-paper: #FAF6EC;
+  --mos-terracota: #C2562E;
+  --mos-ambar: #F0B93B;
+  --mos-verde: #2F855A;
+  --mos-piedra: #D9D2BF;
+
+  /* Color por estado */
+  --state-idea: var(--mos-piedra);
+  --state-draft: var(--mos-ambar);
+  --state-ready: var(--mos-verde);
+  --on-idea: var(--mos-ink);
+  --on-draft: var(--mos-ink);
+  --on-ready: #FFFFFF;
+  --on-accent: #FFFFFF;
+
+  /* Tipografía */
+  --font-display: "Fraunces", Georgia, serif;
+  --font-ui: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Espaciado (unidad base 8 px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Gramática de la tesela */
+  --tile-radius: 12px;
+  --tile-radius-sm: 3px;
+  --tile-gap: 8px;
+  --tile-gap-fine: 4px;
+  --tile-row: 150px;
+  --tile-row-cover: 120px;
+
+  /* Layout */
+  --container: 1160px;
+  --bar-border: 2px;
+  --touch-min: 44px;
+}
+
+/* Temas de superficie de interfaz (Claro en Pauta/Taller, Oscuro en Auditoría/Exportación) */
+[data-theme="light"],
+:root {
+  --bg: var(--mos-paper);
+  --fg: var(--mos-ink);
+  --fg-muted: rgba(17, 24, 39, 0.74);
+  --rule-color: var(--mos-ink);
+}
+
+[data-theme="dark"] {
+  --bg: var(--mos-ink);
+  --fg: var(--mos-paper);
+  --fg-muted: rgba(250, 246, 236, 0.76);
+  --rule-color: var(--mos-paper);
+}
+
 @layer base {
+  html,
   body {
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-ui);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Accesibilidad: foco visible normativo (2px terracota + 2px offset) */
+  *:focus-visible {
+    outline: 2px solid var(--mos-terracota) !important;
+    outline-offset: 2px !important;
+  }
+}
+
+/* Utilidades estructurales del sistema de teselas */
+.mos-container {
+  max-width: var(--container);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--space-6);
+  padding-right: var(--space-6);
+}
+
+@media (max-width: 760px) {
+  .mos-container {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+  }
+}
+
+/* Grilla de Pauta: 4 columnas, junta de 8px, filas base de 150px; colapsa bajo 760px */
+.mos-pauta-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(var(--tile-row), auto);
+  gap: var(--tile-gap);
+}
+
+@media (max-width: 760px) {
+  .mos-pauta-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+  }
+
+  .mos-pauta-grid > * {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+  }
+}
+
+/* Teselas base: color plano, sin sombras ni degradados */
+.mos-tile {
+  border-radius: var(--tile-radius);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 140ms ease;
+}
+
+.mos-tile-empty {
+  border-radius: var(--tile-radius);
+  border: 2px dashed var(--mos-ink);
+  background-color: var(--mos-paper);
+  padding: var(--space-5);
+}
+
+.mos-tile-idea {
+  background-color: var(--state-idea);
+  color: var(--on-idea);
+}
+
+.mos-tile-draft {
+  background-color: var(--state-draft);
+  color: var(--on-draft);
+}
+
+.mos-tile-ready {
+  background-color: var(--state-ready);
+  color: var(--on-ready);
+}
+
+.mos-tile-terracota {
+  background-color: var(--mos-terracota);
+  color: var(--on-accent);
+}
+
+/* Metadatos en JetBrains Mono */
+.mos-meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+/* Botones en píldora con altura táctil mínima de 44px */
+.mos-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--touch-min);
+  padding: 0 20px;
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.mos-pill-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.mos-pill-primary {
+  background-color: var(--mos-terracota);
+  color: #FFFFFF;
+  border: 2px solid var(--mos-terracota);
+}
+
+.mos-pill-primary:hover:not(:disabled) {
+  background-color: #AD4A25;
+  border-color: #AD4A25;
+}
+
+.mos-pill-ink {
+  background-color: var(--mos-ink);
+  color: var(--mos-paper);
+  border: 2px solid var(--mos-ink);
+}
+
+.mos-pill-ink:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.mos-pill-paper {
+  background-color: var(--mos-paper);
+  color: var(--mos-ink);
+  border: 2px solid var(--mos-ink);
+}
+
+.mos-pill-paper:hover:not(:disabled) {
+  background-color: var(--mos-piedra);
+}
+
+.mos-pill-paper-on-dark {
+  background-color: var(--mos-paper);
+  color: var(--mos-ink);
+  border: 2px solid var(--mos-paper);
+}
+
+.mos-pill-paper-on-dark:hover:not(:disabled) {
+  background-color: var(--mos-piedra);
+  border-color: var(--mos-piedra);
+}
+
+/* Entradas de formulario sobre tesela terracota (borde 2px blanco, fondo transparente, texto blanco) */
+.mos-input-on-terracota {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 10px 14px;
+  border-radius: var(--tile-radius);
+  border: 2px solid #FFFFFF;
+  background-color: transparent;
+  color: #FFFFFF;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.mos-input-on-terracota::placeholder {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.mos-input-on-terracota:focus-visible {
+  outline: 2px solid #FFFFFF !important;
+  outline-offset: 2px !important;
+}
+
+/* Entradas de formulario sobre papel (borde 2px tinta) */
+.mos-input-on-paper {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 10px 14px;
+  border-radius: var(--tile-radius);
+  border: 2px solid var(--mos-ink);
+  background-color: var(--mos-paper);
+  color: var(--mos-ink);
+  font-family: var(--font-ui);
+  font-size: 14px;
+}
+
+.mos-input-on-paper::placeholder {
+  color: rgba(17, 24, 39, 0.62);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

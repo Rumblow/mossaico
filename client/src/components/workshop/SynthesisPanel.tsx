@@ -46,127 +46,142 @@ export const SynthesisPanel: React.FC<SynthesisPanelProps> = ({
   };
 
   return (
-    <aside className="flex flex-col h-full bg-white border-r border-slate-200">
-      {/* Tesis central fijada en cabecera del panel de síntesis (RF-05) */}
-      <div className="p-4 border-b border-slate-200 bg-slate-50/70">
-        <div className="flex items-center justify-between mb-1.5">
-          <label
-            htmlFor="article-thesis-input"
-            className="text-xs font-bold uppercase tracking-wider text-slate-700"
-          >
-            Tesis Rectora de la Pieza
+    <aside className="flex flex-col h-full bg-mos-paper border-r-2 border-mos-ink">
+      {/* Tesis rectora fijada en cabecera del panel de síntesis */}
+      <div className="p-5 border-b-2 border-mos-ink space-y-2">
+        <div className="flex items-center justify-between">
+          <label htmlFor="article-thesis-input" className="mos-meta text-mos-ink">
+            TESIS RECTORA DE LA PIEZA
           </label>
-          <span className="text-[11px] font-mono text-slate-400">Síntesis activa</span>
+          <span className="mos-meta text-mos-terracota">SÍNTESIS</span>
         </div>
         <textarea
           id="article-thesis-input"
           rows={4}
           value={thesis}
           onChange={(e) => onChangeThesis(e.target.value)}
-          placeholder="Define la premisa o argumento central que gobierna esta pieza editorial..."
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-serif text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-slate-900 resize-y"
+          placeholder="Consigna la premisa argumental que gobierna todos los bloques de esta pieza..."
+          className="w-full rounded-tile border-2 border-mos-ink bg-mos-paper p-3 font-display italic font-medium text-[17px] leading-[1.4] text-mos-ink placeholder:text-mos-ink/60 resize-y"
         />
       </div>
 
-      {/* Banco de notas vinculadas source_notes (RF-06) */}
-      <div className="p-4 flex-1 overflow-y-auto space-y-4">
+      {/* Banco de notas de síntesis (teselas piedra) */}
+      <div className="p-5 flex-1 overflow-y-auto space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-600">
-            Notas de Síntesis ({notes.length})
+          <h2 className="mos-meta">
+            NOTAS DE SÍNTESIS ({String(notes.length).padStart(2, '0')})
           </h2>
         </div>
 
         <form onSubmit={handleCreateNote} className="space-y-2">
+          <label htmlFor="new-source-note" className="sr-only">
+            Nueva nota de síntesis
+          </label>
           <textarea
+            id="new-source-note"
             rows={3}
             value={newNoteBody}
             onChange={(e) => setNewNoteBody(e.target.value)}
-            placeholder="Registrar apunte, hallazgo, cifra o referencia vinculada a este artículo..."
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900 resize-none"
+            placeholder="Registrar cita, cifra verificada o fuente primaria vinculada a esta pieza..."
+            className="w-full rounded-tile border-2 border-mos-ink bg-mos-paper p-3 text-[14px] text-mos-ink placeholder:text-mos-ink/60 resize-none"
           />
           <button
             type="submit"
             disabled={submittingNote || !newNoteBody.trim()}
-            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 disabled:opacity-40 transition-colors"
+            className="mos-pill-btn mos-pill-ink w-full"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Añadir nota de apoyo</span>
+            <Plus className="w-4 h-4" />
+            <span>Incorporar nota</span>
           </button>
         </form>
 
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           {notes.length === 0 ? (
-            <p className="text-xs text-slate-400 italic text-center py-4">
-              Aún no hay apuntes registrados para esta pieza.
-            </p>
+            <div className="mos-tile-empty p-5 text-center space-y-2">
+              <span className="mos-meta block">00 · SIN NOTAS</span>
+              <p className="text-[13px] text-mos-ink/75">
+                Los fragmentos y fuentes que anotes aquí permanecerán junto al borrador.
+              </p>
+            </div>
           ) : (
-            notes.map((note) => (
+            notes.map((note, idx) => (
               <div
                 key={note.id}
-                className="rounded-lg border border-slate-200 bg-slate-50/60 p-3 space-y-2"
+                className="rounded-tile bg-mos-piedra text-mos-ink p-4 space-y-3"
               >
+                <div className="flex items-center justify-between">
+                  <span className="mos-meta">
+                    NOTA {String(idx + 1).padStart(2, '0')}
+                  </span>
+                </div>
+
                 {editingId === note.id ? (
                   <div className="space-y-2">
+                    <label htmlFor={`edit-note-${note.id}`} className="sr-only">
+                      Editar nota
+                    </label>
                     <textarea
+                      id={`edit-note-${note.id}`}
                       rows={3}
                       value={editingBody}
                       onChange={(e) => setEditingBody(e.target.value)}
-                      className="w-full rounded border border-slate-300 bg-white p-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                      className="w-full rounded-tile border-2 border-mos-ink bg-mos-paper p-2.5 text-[14px] text-mos-ink"
                     />
-                    <div className="flex justify-end gap-1.5">
+                    <div className="flex justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => setEditingId(null)}
-                        className="p-1 rounded text-slate-500 hover:bg-slate-200"
-                        title="Cancelar"
+                        aria-label="Cancelar edición de nota"
+                        className="w-11 h-11 rounded-full border-2 border-mos-ink bg-mos-paper text-mos-ink inline-flex items-center justify-center"
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <X className="w-4 h-4" />
                       </button>
                       <button
                         type="button"
                         onClick={() => handleSaveEdit(note.id)}
-                        className="p-1 rounded bg-slate-900 text-white hover:bg-slate-700"
-                        title="Guardar"
+                        aria-label="Guardar nota"
+                        className="w-11 h-11 rounded-full bg-mos-ink text-mos-paper inline-flex items-center justify-center"
                       >
-                        <Check className="w-3.5 h-3.5" />
+                        <Check className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
                 ) : (
                   <>
-                    <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">
+                    <p className="text-[14px] leading-relaxed whitespace-pre-wrap text-mos-ink">
                       {note.body}
                     </p>
-                    <div className="flex items-center justify-between pt-1 border-t border-slate-200/70">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-mos-ink/20">
                       <button
                         type="button"
                         onClick={() => onInsertNoteAsQuote(note.body)}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 hover:text-slate-900"
-                        title="Insertar como bloque de cita en el cuerpo del artículo"
+                        className="mos-pill-btn mos-pill-paper !px-3.5 !text-[13px]"
                       >
-                        <Quote className="w-3 h-3" />
-                        <span>Insertar al cuerpo</span>
+                        <Quote className="w-3.5 h-3.5" />
+                        <span>Insertar cita</span>
                       </button>
 
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => {
                             setEditingId(note.id);
                             setEditingBody(note.body);
                           }}
-                          className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-200/60"
                           title="Editar nota"
+                          aria-label="Editar nota"
+                          className="w-11 h-11 rounded-full border border-mos-ink/40 text-mos-ink hover:bg-mos-ink hover:text-mos-paper inline-flex items-center justify-center transition-colors"
                         >
-                          <Edit2 className="w-3 h-3" />
+                          <Edit2 className="w-3.5 h-3.5" />
                         </button>
                         <button
                           type="button"
                           onClick={() => onDeleteNote(note.id)}
-                          className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50"
-                          title="Eliminar nota"
+                          title="Retirar nota"
+                          aria-label="Retirar nota"
+                          className="w-11 h-11 rounded-full border border-mos-ink/40 text-mos-ink hover:bg-mos-terracota hover:border-mos-terracota hover:text-white inline-flex items-center justify-center transition-colors"
                         >
-                          <Trash2 className="w-3 h-3" />
+                          <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>

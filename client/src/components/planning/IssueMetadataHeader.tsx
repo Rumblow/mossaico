@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Edit3, X } from 'lucide-react';
-import { Issue, IssueStatus, Publication, Theme } from '../../types';
+import { Article, Issue, IssueStatus, Publication, Theme } from '../../types';
+import { EditorialHeadline } from '../layout/MossaicoBrand';
 
 export interface IssueMetadataHeaderProps {
   issue: Issue;
   publication: Publication;
   theme: Theme;
+  articles: Article[];
   articleCounts: {
     total: number;
     idea: number;
@@ -15,25 +16,17 @@ export interface IssueMetadataHeaderProps {
   onUpdateIssue: (payload: Partial<Pick<Issue, 'title' | 'issue_number' | 'status'>>) => Promise<void>;
 }
 
-const ISSUE_STATUS_LABELS: Record<IssueStatus, { label: string; badgeClass: string }> = {
-  draft: {
-    label: 'Borrador de Pauta',
-    badgeClass: 'bg-slate-100 text-slate-700 border-slate-300',
-  },
-  in_progress: {
-    label: 'Edición en Curso',
-    badgeClass: 'bg-amber-50 text-amber-800 border-amber-300',
-  },
-  published: {
-    label: 'Edición Cerrada / Publicada',
-    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-300',
-  },
+const ISSUE_STATUS_TEXT: Record<IssueStatus, string> = {
+  draft: 'PAUTA EN BORRADOR · DRAFT',
+  in_progress: 'EDICIÓN EN CURSO · IN_PROGRESS',
+  published: 'EDICIÓN CERRADA · PUBLISHED',
 };
 
 export const IssueMetadataHeader: React.FC<IssueMetadataHeaderProps> = ({
   issue,
   publication,
   theme,
+  articles,
   articleCounts,
   onUpdateIssue,
 }) => {
@@ -65,124 +58,183 @@ export const IssueMetadataHeader: React.FC<IssueMetadataHeaderProps> = ({
     }
   };
 
-  const statusConfig = ISSUE_STATUS_LABELS[issue.status];
+  const progressSlots = Math.max(articles.length, 6);
 
   return (
-    <section className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-      {!isEditing ? (
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="text-xs font-mono uppercase tracking-wider text-slate-500">
-                {publication.title} • Número {issue.issue_number}
-              </span>
-              <span
-                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${statusConfig.badgeClass}`}
-              >
-                {statusConfig.label}
-              </span>
-              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono bg-slate-50 text-slate-500 border border-slate-200">
-                Tema: {theme.name}
+    <section className="space-y-8">
+      {/* Cabecera editorial de Pauta */}
+      <div className="border-b-2 border-mos-ink pb-8 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="mos-meta text-mos-ink">
+            PAUTA · {publication.title} · Nº {String(issue.issue_number).padStart(2, '0')} ·{' '}
+            {ISSUE_STATUS_TEXT[issue.status]}
+          </p>
+          <span className="mos-meta px-3 py-1.5 rounded-tile-sm border border-mos-ink">
+            SISTEMA: {theme.name}
+          </span>
+        </div>
+
+        <EditorialHeadline
+          as="h1"
+          text={issue.title}
+          className="font-display font-black text-[clamp(44px,7vw,88px)] leading-[0.93] tracking-[-0.03em] text-mos-ink max-w-4xl"
+        />
+
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pt-2">
+          <p className="font-display italic font-medium text-[19px] leading-[1.35] text-mos-ink/85 max-w-xl">
+            Del fragmento a la edición.{' '}
+            <span className="not-italic font-ui font-normal text-[15px] text-mos-ink/80">
+              Cada pieza es una tesela gobernada por su estado; cuando todas pasan a{' '}
+              <code className="font-mono text-[13px]">ready</code>, el mosaico está listo para salir.
+            </span>
+          </p>
+
+          {/* Fila de teselas de progreso de edición */}
+          <div className="min-w-[260px] space-y-2">
+            <div className="flex items-center justify-between gap-4">
+              <span className="mos-meta">PROGRESO DE EDICIÓN</span>
+              <span className="mos-meta">
+                {articleCounts.ready} / {articleCounts.total} LISTAS (READY)
               </span>
             </div>
-
-            <h1 className="font-serif text-3xl font-bold text-slate-900 tracking-tight">
-              {issue.title}
-            </h1>
-
-            <p className="text-sm text-slate-500">
-              Pauta editorial activa. Organiza la secuencia del sumario, valida las tesis de trabajo y aprueba las piezas en estado <strong className="text-slate-700">Listo (ready)</strong> para su publicación final.
-            </p>
-          </div>
-
-          <div className="flex flex-col items-start md:items-end gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => setIsEditing(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
-            >
-              <Edit3 className="w-3.5 h-3.5" />
-              <span>Editar metadatos</span>
-            </button>
-
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200">
-                <div className="text-xs text-slate-500">Ideas</div>
-                <div className="font-mono font-semibold text-sm text-slate-700">{articleCounts.idea}</div>
-              </div>
-              <div className="px-3 py-1.5 rounded-lg bg-amber-50/70 border border-amber-200">
-                <div className="text-xs text-amber-700">Borrador</div>
-                <div className="font-mono font-semibold text-sm text-amber-900">{articleCounts.draft}</div>
-              </div>
-              <div className="px-3 py-1.5 rounded-lg bg-emerald-50/80 border border-emerald-200">
-                <div className="text-xs text-emerald-700">Listos</div>
-                <div className="font-mono font-semibold text-sm text-emerald-900">{articleCounts.ready}</div>
-              </div>
+            <div className="flex items-center gap-1" aria-hidden="true">
+              {Array.from({ length: progressSlots }).map((_, idx) => {
+                const art = articles[idx];
+                if (!art) {
+                  return (
+                    <span
+                      key={idx}
+                      className="h-4 flex-1 rounded-tile-sm border border-dashed border-mos-ink/60 bg-mos-paper"
+                    />
+                  );
+                }
+                const bgClass =
+                  art.status === 'ready'
+                    ? 'bg-mos-verde'
+                    : art.status === 'draft'
+                      ? 'bg-mos-ambar'
+                      : 'bg-mos-piedra';
+                return <span key={art.id} className={`h-4 flex-1 rounded-tile-sm ${bgClass}`} />;
+              })}
             </div>
           </div>
         </div>
-      ) : (
-        <form onSubmit={handleSave} className="space-y-4">
+      </div>
+
+      {/* Contadores de estado en retícula de 4 columnas (Fraunces 900 de 56 px + rótulo mono) */}
+      <div className="mos-pauta-grid">
+        <div className="mos-tile mos-tile-idea">
+          <span className="mos-meta">ESTADO · IDEA</span>
+          <span className="font-display font-black text-[56px] leading-none tracking-[-0.03em]">
+            {String(articleCounts.idea).padStart(2, '0')}
+          </span>
+        </div>
+
+        <div className="mos-tile mos-tile-draft">
+          <span className="mos-meta">BORRADOR · DRAFT</span>
+          <span className="font-display font-black text-[56px] leading-none tracking-[-0.03em]">
+            {String(articleCounts.draft).padStart(2, '0')}
+          </span>
+        </div>
+
+        <div className="mos-tile mos-tile-ready">
+          <span className="mos-meta">LISTO · READY</span>
+          <span className="font-display font-black text-[56px] leading-none tracking-[-0.03em]">
+            {String(articleCounts.ready).padStart(2, '0')}
+          </span>
+        </div>
+
+        <div className="mos-tile border-2 border-mos-ink bg-mos-paper text-mos-ink">
+          <div className="space-y-1">
+            <span className="mos-meta">CONTROL DE NÚMERO</span>
+            <p className="text-[14px] text-mos-ink/80 leading-snug">
+              Total en sumario: <strong>{articleCounts.total}</strong>{' '}
+              {articleCounts.total === 1 ? 'pieza' : 'piezas'}.
+            </p>
+          </div>
+          <div>
+            <button
+              type="button"
+              onClick={() => setIsEditing((v) => !v)}
+              className="mos-pill-btn mos-pill-paper w-full"
+            >
+              {isEditing ? 'Cerrar ajustes de pauta' : 'Editar datos de edición'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Formulario de edición de metadatos del número sobre papel */}
+      {isEditing && (
+        <form
+          onSubmit={handleSave}
+          className="rounded-tile border-2 border-mos-ink bg-mos-paper p-6 space-y-5"
+        >
+          <div className="flex items-center justify-between border-b border-mos-ink/30 pb-3">
+            <h2 className="mos-meta">METADATOS DE LA EDICIÓN ACTIVA</h2>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="md:col-span-2">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <div className="md:col-span-2 space-y-1.5">
+              <label htmlFor="issue-title-field" className="block text-[13px] font-semibold">
                 Título de la edición
               </label>
               <input
+                id="issue-title-field"
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 required
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+                className="mos-input-on-paper"
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                Número
+            <div className="space-y-1.5">
+              <label htmlFor="issue-number-field" className="block text-[13px] font-semibold">
+                Número de entrega
               </label>
               <input
+                id="issue-number-field"
                 type="number"
                 min={1}
                 value={issueNumber}
                 onChange={(e) => setIssueNumber(e.target.value)}
                 required
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-slate-900"
+                className="mos-input-on-paper font-mono"
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                Estado global
+            <div className="space-y-1.5">
+              <label htmlFor="issue-status-field" className="block text-[13px] font-semibold">
+                Estado de la edición
               </label>
               <select
+                id="issue-status-field"
                 value={status}
                 onChange={(e) => setStatus(e.target.value as IssueStatus)}
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900"
+                className="mos-input-on-paper"
               >
-                <option value="draft">Borrador de Pauta (draft)</option>
-                <option value="in_progress">Edición en Curso (in_progress)</option>
-                <option value="published">Publicada (published)</option>
+                <option value="draft">Borrador (draft)</option>
+                <option value="in_progress">En curso (in_progress)</option>
+                <option value="published">Cerrada (published)</option>
               </select>
             </div>
           </div>
 
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <button
               type="button"
               onClick={() => setIsEditing(false)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50"
+              className="mos-pill-btn mos-pill-paper"
             >
-              <X className="w-3.5 h-3.5" />
-              <span>Cancelar</span>
+              Descartar
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 disabled:opacity-50"
+              className="mos-pill-btn mos-pill-primary"
             >
-              <Check className="w-3.5 h-3.5" />
-              <span>{saving ? 'Guardando...' : 'Guardar cambios'}</span>
+              {saving ? 'Guardando pauta...' : 'Guardar pauta'}
             </button>
           </div>
         </form>
