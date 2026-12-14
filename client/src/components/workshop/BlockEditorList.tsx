@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { parseImageBlockContent } from '../../renderer/blockRenderer';
 import { Block, BlockType, ImageBlockContent } from '../../types';
+import { MagneticPillButton } from '../layout/MossaicoBrand';
 
 export interface BlockEditorListProps {
   blocks: Block[];
@@ -104,28 +105,22 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-mos-ink">
-        <div>
-          <h2 className="mos-meta">
-            TESELAS SEMÁNTICAS · {String(blocks.length).padStart(2, '0')} BLOQUES
-          </h2>
-          <p className="text-[12px] text-mos-ink/75 mt-0.5">
-            Atajos de taller:{' '}
-            <kbd className="font-mono px-1.5 py-0.5 border border-mos-ink rounded-tile-sm">
-              Ctrl+Enter
-            </kbd>{' '}
-            nuevo bloque ·{' '}
-            <kbd className="font-mono px-1.5 py-0.5 border border-mos-ink rounded-tile-sm">
-              Alt+↑/↓
-            </kbd>{' '}
-            mover tesela
-          </p>
+    <section className="module !justify-start gap-6 h-full">
+      <div className="space-y-2 pb-4 border-b border-mos-line">
+        <div className="flex items-center justify-between">
+          <span className="mos-meta text-mos-ink/75">
+            02 · COMPOSICIÓN ({String(blocks.length).padStart(2, '0')} BLOQUES)
+          </span>
         </div>
+        <h2 className="type-module text-mos-ink">Teselas semánticas</h2>
+        <p className="text-[14px] leading-[24px] text-mos-ink/75">
+          Atajos: <code className="font-mono text-[12px]">Ctrl+Enter</code> nuevo bloque ·{' '}
+          <code className="font-mono text-[12px]">Alt+↑/↓</code> reordenar.
+        </p>
       </div>
 
-      {/* Secuencia de bloques con junta de 8px (space-y-2) */}
-      <div className="space-y-2">
+      {/* Lista de bloques con junta de 16 px */}
+      <div className="space-y-4">
         {blocks.map((block, index) => {
           const meta =
             BLOCK_TYPE_META.find((m) => m.type === block.block_type) || BLOCK_TYPE_META[1];
@@ -139,11 +134,11 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
             <div
               key={block.id}
               onKeyDown={(e) => handleKeyShortcuts(e, block, index)}
-              className="rounded-tile border-2 border-mos-ink bg-mos-paper overflow-hidden"
+              className="rounded-module border border-mos-line bg-mos-paper/50 p-4 space-y-4"
             >
-              {/* Barra superior de la tesela */}
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b-2 border-mos-ink bg-mos-piedra/55">
-                <div className="flex items-center gap-2.5">
+              {/* Barra superior de control del bloque */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-mos-line">
+                <div className="flex items-center gap-2">
                   <span className="mos-meta text-mos-terracota">
                     {String(index + 1).padStart(2, '0')}
                   </span>
@@ -157,24 +152,24 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                     onChange={(e) =>
                       onChangeBlockType(block.id, e.target.value as BlockType)
                     }
-                    className="min-h-[44px] px-3 rounded-full border-2 border-mos-ink bg-mos-paper font-mono text-[12px] uppercase tracking-wider font-medium text-mos-ink cursor-pointer"
+                    className="mos-field !w-auto !py-0 font-mono !text-[12px] uppercase tracking-wider"
                   >
                     {BLOCK_TYPE_META.map((item) => (
                       <option key={item.type} value={item.type}>
-                        {item.label.toUpperCase()} · {item.type.toUpperCase()}
+                        {item.label.toUpperCase()} · {item.type}
                       </option>
                     ))}
                   </select>
                 </div>
 
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     disabled={index === 0}
                     onClick={() => onMoveBlock(block.id, 'up')}
                     title="Subir bloque (Alt+↑)"
                     aria-label="Subir bloque"
-                    className="w-11 h-11 rounded-full border border-mos-ink/40 text-mos-ink hover:bg-mos-ink hover:text-mos-paper disabled:opacity-25 inline-flex items-center justify-center transition-colors"
+                    className="mos-icon-btn"
                   >
                     <ArrowUp className="w-4 h-4" />
                   </button>
@@ -184,7 +179,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                     onClick={() => onMoveBlock(block.id, 'down')}
                     title="Bajar bloque (Alt+↓)"
                     aria-label="Bajar bloque"
-                    className="w-11 h-11 rounded-full border border-mos-ink/40 text-mos-ink hover:bg-mos-ink hover:text-mos-paper disabled:opacity-25 inline-flex items-center justify-center transition-colors"
+                    className="mos-icon-btn"
                   >
                     <ArrowDown className="w-4 h-4" />
                   </button>
@@ -193,7 +188,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                     onClick={() => onAddBlock('paragraph', block.id)}
                     title="Insertar bloque debajo (Ctrl+Enter)"
                     aria-label="Insertar bloque debajo"
-                    className="w-11 h-11 rounded-full border border-mos-ink/40 text-mos-ink hover:bg-mos-ink hover:text-mos-paper inline-flex items-center justify-center transition-colors"
+                    className="mos-icon-btn"
                   >
                     <Plus className="w-4 h-4" />
                   </button>
@@ -202,7 +197,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                     onClick={() => onDeleteBlock(block.id)}
                     title="Retirar bloque"
                     aria-label="Retirar bloque"
-                    className="w-11 h-11 rounded-full border border-mos-ink/40 text-mos-ink hover:bg-mos-terracota hover:border-mos-terracota hover:text-white inline-flex items-center justify-center transition-colors"
+                    className="mos-icon-btn"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -210,7 +205,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
               </div>
 
               {/* Cuerpo editable */}
-              <div className="p-4">
+              <div>
                 {block.block_type === 'subheading' ? (
                   <>
                     <label htmlFor={`block-input-${block.id}`} className="sr-only">
@@ -222,15 +217,15 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                       value={block.content}
                       onChange={(e) => onLocalChangeContent(block.id, e.target.value)}
                       placeholder={meta.placeholder}
-                      className="w-full min-h-[44px] font-display font-black text-[22px] leading-tight text-mos-ink bg-transparent placeholder:text-mos-ink/50"
+                      className="mos-field type-module"
                     />
                   </>
                 ) : block.block_type === 'image' && imgData ? (
-                  <div className="space-y-3">
-                    <div>
+                  <div className="space-y-4">
+                    <div className="space-y-2">
                       <label
                         htmlFor={`img-src-${block.id}`}
-                        className="block text-[13px] font-semibold mb-1"
+                        className="block text-[14px] leading-[24px] font-semibold"
                       >
                         Fuente de imagen (URL o Data URI)
                       </label>
@@ -240,15 +235,15 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                         value={imgData.src}
                         onChange={(e) => handleImageFieldChange(block, 'src', e.target.value)}
                         placeholder="https://... o data:image/svg+xml;utf8,..."
-                        className="mos-input-on-paper font-mono !text-[13px]"
+                        className="mos-field font-mono !text-[12px]"
                       />
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-2">
                         <label
                           htmlFor={`img-alt-${block.id}`}
-                          className="block text-[13px] font-semibold mb-1"
+                          className="block text-[14px] leading-[24px] font-semibold"
                         >
                           Texto descriptivo (alt)
                         </label>
@@ -257,15 +252,15 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                           type="text"
                           value={imgData.alt}
                           onChange={(e) => handleImageFieldChange(block, 'alt', e.target.value)}
-                          placeholder="Descripción editorial de la figura..."
-                          className="mos-input-on-paper"
+                          placeholder="Descripción accesible..."
+                          className="mos-field"
                         />
                       </div>
 
-                      <div>
+                      <div className="space-y-2">
                         <label
                           htmlFor={`img-credit-${block.id}`}
-                          className="block text-[13px] font-semibold mb-1"
+                          className="block text-[14px] leading-[24px] font-semibold"
                         >
                           Crédito editorial
                         </label>
@@ -276,16 +271,16 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                           onChange={(e) =>
                             handleImageFieldChange(block, 'credit', e.target.value)
                           }
-                          placeholder="Autoría / Archivo / Taller"
-                          className="mos-input-on-paper"
+                          placeholder="Autoría / Archivo"
+                          className="mos-field"
                         />
                       </div>
                     </div>
 
-                    <div>
+                    <div className="space-y-2">
                       <label
                         htmlFor={`img-caption-${block.id}`}
-                        className="block text-[13px] font-semibold mb-1"
+                        className="block text-[14px] leading-[24px] font-semibold"
                       >
                         Pie de figura (epígrafe)
                       </label>
@@ -297,17 +292,16 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                           handleImageFieldChange(block, 'caption', e.target.value)
                         }
                         placeholder="Figura 1: Lectura contextual..."
-                        className="mos-input-on-paper"
+                        className="mos-field"
                       />
                     </div>
 
+                    {/* Aviso informativo N2: superficie neutra con tesela ámbar de 16 px y texto tinta */}
                     {missingAltOrCredit && (
-                      <div className="rounded-tile bg-mos-ambar text-mos-ink p-3 flex items-center gap-3">
-                        <span className="mos-meta px-2 py-1 rounded-tile-sm border border-mos-ink shrink-0">
-                          AVISO
-                        </span>
-                        <span className="text-[13px] font-medium">
-                          Falta texto alternativo o crédito editorial obligatorio para salida.
+                      <div className="rounded-tile border border-mos-line bg-mos-surface p-4 flex items-center gap-4">
+                        <span className="state-tessera state-tessera-draft" aria-hidden="true" />
+                        <span className="text-[14px] leading-[24px] text-mos-ink">
+                          Falta texto descriptivo (<code className="font-mono text-[12px]">alt</code>) o crédito editorial obligatorio.
                         </span>
                       </div>
                     )}
@@ -323,12 +317,8 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                       value={block.content}
                       onChange={(e) => onLocalChangeContent(block.id, e.target.value)}
                       placeholder={meta.placeholder}
-                      className={`w-full bg-transparent text-mos-ink placeholder:text-mos-ink/55 resize-y ${
-                        block.block_type === 'quote'
-                          ? 'font-display italic font-medium text-[17px] leading-[1.4] border-l-4 border-mos-terracota pl-3.5'
-                          : block.block_type === 'callout'
-                            ? 'font-ui text-[14.5px] leading-relaxed bg-mos-piedra/50 rounded-tile p-3'
-                            : 'font-ui text-[15px] leading-relaxed'
+                      className={`mos-field resize-y ${
+                        block.block_type === 'quote' ? 'type-quote' : ''
                       }`}
                     />
                   </>
@@ -339,26 +329,26 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
         })}
       </div>
 
-      {/* Paleta de inserción de nuevas teselas semánticas */}
-      <div className="pt-3 space-y-2">
-        <span className="mos-meta block">AÑADIR TESELA AL CUERPO</span>
+      {/* Paleta de inserción de bloques (píldoras secundarias magnéticas) */}
+      <div className="pt-4 border-t border-mos-line space-y-2">
+        <span className="mos-meta block text-mos-ink/75">AÑADIR TESELA SEMÁNTICA</span>
         <div className="flex flex-wrap gap-2">
           {BLOCK_TYPE_META.map((item) => {
             const Icon = item.icon;
             return (
-              <button
+              <MagneticPillButton
                 key={item.type}
                 type="button"
+                variant="secondary"
                 onClick={() => onAddBlock(item.type)}
-                className="mos-pill-btn mos-pill-paper !px-4"
               >
                 <Icon className="w-4 h-4" />
                 <span>+ {item.label}</span>
-              </button>
+              </MagneticPillButton>
             );
           })}
         </div>
       </div>
-    </div>
+    </section>
   );
 };

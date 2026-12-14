@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { MossaicoMonogram } from './MossaicoBrand';
+import { MossaicoMonogram, useMagneticButtons } from './MossaicoBrand';
 
 export interface AppShellProps {
   publicationTitle?: string;
@@ -20,6 +20,9 @@ export const AppShell: React.FC<AppShellProps> = ({
   children,
 }) => {
   const location = useLocation();
+  const mainRef = useRef<HTMLElement | null>(null);
+  useMagneticButtons(mainRef);
+
   const isIssuePage = location.pathname === '/issue' || location.pathname === '/';
   const isExportPage = location.pathname.startsWith('/issue/export');
   const isWorkshopPage = location.pathname.startsWith('/articles/');
@@ -32,11 +35,14 @@ export const AppShell: React.FC<AppShellProps> = ({
     };
   }, [themeMode]);
 
-  const inactivePillClass = isDark
-    ? 'border border-mos-paper/70 text-mos-paper hover:border-mos-paper hover:bg-mos-paper/10'
-    : 'border border-mos-ink text-mos-ink hover:bg-mos-piedra/50';
+  // Sección 9: Navegación en píldoras: la activa con relleno tinta (o papel sobre oscuro); las inactivas sin relleno. Sin efecto magnético.
+  const activeNavClass = isDark
+    ? 'bg-mos-paper text-mos-ink'
+    : 'bg-mos-ink text-mos-paper';
 
-  const activePillClass = 'bg-mos-terracota text-white border border-mos-terracota';
+  const inactiveNavClass = isDark
+    ? 'bg-transparent text-mos-paper/85 hover:text-mos-paper hover:bg-mos-paper/10'
+    : 'bg-transparent text-mos-ink/80 hover:text-mos-ink hover:bg-mos-ink/5';
 
   return (
     <div
@@ -45,75 +51,78 @@ export const AppShell: React.FC<AppShellProps> = ({
         isDark ? 'bg-mos-ink text-mos-paper' : 'bg-mos-paper text-mos-ink'
       }`}
     >
-      {/* Barra superior normativa: fondo del tema, borde inferior de 2 px, sin sombras ni cristal */}
+      {/* Barra de navegación v2: altura 72 px, fondo del tema, borde inferior 1 px, monograma 32 px */}
       <header
-        className={`no-print sticky top-0 z-30 border-b-2 ${
-          isDark
-            ? 'bg-mos-ink border-mos-paper text-mos-paper'
-            : 'bg-mos-paper border-mos-ink text-mos-ink'
+        style={{ minHeight: 'var(--bar-h)', borderBottomColor: 'var(--bar-line)' }}
+        className={`no-print sticky top-0 z-30 border-b flex items-center ${
+          isDark ? 'bg-mos-ink text-mos-paper' : 'bg-mos-paper text-mos-ink'
         }`}
       >
-        <div className="mos-container py-3 flex flex-wrap items-center justify-between gap-4">
-          {/* Marca: Monograma 34 px + Wordmark Fraunces 900 + rótulo mono */}
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="mos-shell-inner w-full py-2 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4 min-w-0">
             <Link
               to="/issue"
-              className="inline-flex items-center gap-3 min-h-[44px] pr-1"
+              className="inline-flex items-center gap-4 min-h-[48px]"
             >
-              <MossaicoMonogram size={34} inverted={isDark} />
-              <span className="font-display font-black text-2xl tracking-tight leading-none">
+              <MossaicoMonogram size={32} inverted={isDark} />
+              <span className="font-display font-black text-[24px] leading-[32px] tracking-tight">
                 Mossaico
               </span>
             </Link>
 
-            <span className="mos-meta hidden md:inline-block truncate opacity-85">
+            <span className="mos-meta hidden md:inline-block truncate opacity-75">
               / {publicationTitle}
-              {issueNumber !== undefined ? ` · Nº ${issueNumber}` : ''}
+              {issueNumber !== undefined
+                ? ` · Nº ${String(issueNumber).padStart(2, '0')}`
+                : ''}
             </span>
           </div>
 
-          {/* Navegación en píldoras (altura táctil >= 44 px, activa en terracota con texto blanco) */}
           <nav className="flex flex-wrap items-center gap-2" aria-label="Navegación de edición">
             <Link
               to="/issue"
-              className={`mos-pill-btn ${isIssuePage ? activePillClass : inactivePillClass}`}
+              className={`nav-pill ${isIssuePage ? activeNavClass : inactiveNavClass}`}
             >
               <span>01 · Pauta</span>
             </Link>
 
             {isWorkshopPage && (
-              <span className={`mos-pill-btn ${activePillClass}`} aria-current="page">
+              <span
+                className={`nav-pill ${activeNavClass}`}
+                aria-current="page"
+              >
                 <span>02 · Taller</span>
               </span>
             )}
 
             <Link
               to="/issue/export"
-              className={`mos-pill-btn ${isExportPage ? activePillClass : inactivePillClass}`}
+              className={`nav-pill ${isExportPage ? activeNavClass : inactiveNavClass}`}
             >
               <span>03 · Auditoría</span>
             </Link>
           </nav>
 
-          {/* Estado de persistencia y acciones contextuales */}
           {(syncStatus !== 'idle' || rightActions) && (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-4">
               {syncStatus !== 'idle' && (
-                <span
-                  role="status"
-                  className={`mos-meta px-3 py-2 rounded-full ${
-                    syncStatus === 'saving'
-                      ? 'bg-mos-ambar text-mos-ink'
+                <span role="status" className="inline-flex items-center gap-2 mos-meta">
+                  <span
+                    className={`state-tessera ${
+                      syncStatus === 'saving'
+                        ? 'state-tessera-draft'
+                        : syncStatus === 'saved'
+                          ? 'state-tessera-ready'
+                          : 'state-tessera-key'
+                    }`}
+                  />
+                  <span>
+                    {syncStatus === 'saving'
+                      ? 'GUARDANDO'
                       : syncStatus === 'saved'
-                        ? 'bg-mos-verde text-white'
-                        : 'bg-mos-terracota text-white'
-                  }`}
-                >
-                  {syncStatus === 'saving'
-                    ? 'GUARDANDO · DRAFT'
-                    : syncStatus === 'saved'
-                      ? 'SINCRONIZADO'
-                      : 'FALLO DE GUARDADO'}
+                        ? 'GUARDADO'
+                        : 'ERROR DE GUARDADO'}
+                  </span>
                 </span>
               )}
               {rightActions}
@@ -122,7 +131,9 @@ export const AppShell: React.FC<AppShellProps> = ({
         </div>
       </header>
 
-      <main className="flex-1">{children}</main>
+      <main ref={mainRef} className="flex-1">
+        {children}
+      </main>
     </div>
   );
 };

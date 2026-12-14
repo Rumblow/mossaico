@@ -2,7 +2,6 @@ import React, { useMemo } from 'react';
 import { BlockRenderer } from '../../renderer/blockRenderer';
 import { mapTokensToCssVariables } from '../../renderer/themeTokens';
 import { Block, Theme } from '../../types';
-import { EditorialHeadline } from '../layout/MossaicoBrand';
 
 export interface LiveEditorialPreviewProps {
   publicationTitle: string;
@@ -13,6 +12,11 @@ export interface LiveEditorialPreviewProps {
   theme: Theme;
 }
 
+/**
+ * Módulo de vista previa en vivo (N2):
+ * Usa titulares de sección en Fraunces 600 (32px/40px) sin repetir la palabra cursiva terracota,
+ * preservando al titular de cabecera del Taller como el único Display N1 de la pantalla (Sección 2 y 4).
+ */
 export const LiveEditorialPreview: React.FC<LiveEditorialPreviewProps> = ({
   publicationTitle,
   issueNumber,
@@ -27,27 +31,25 @@ export const LiveEditorialPreview: React.FC<LiveEditorialPreviewProps> = ({
   );
 
   return (
-    <section className="h-full overflow-y-auto bg-mos-piedra/65 p-5 lg:p-6">
-      <div className="flex items-center justify-between mb-3">
-        <span className="mos-meta text-mos-ink">PRUEBA DE GALERADA EN VIVO</span>
-        <span className="mos-meta text-mos-ink/80">SISTEMA: {theme.name}</span>
+    <section className="module !justify-start gap-6 h-full">
+      <div className="space-y-2 pb-4 border-b border-mos-line">
+        <div className="flex items-center justify-between">
+          <span className="mos-meta text-mos-ink/75">03 · GALERADA EN VIVO</span>
+          <span className="mos-meta text-mos-ink/75">SISTEMA {theme.name}</span>
+        </div>
+        <h2 className="type-module text-mos-ink">Previsualización normativa</h2>
       </div>
 
-      <div
-        style={cssVars}
-        className="mossaico-editorial-sheet min-h-[calc(100%-2rem)]"
-      >
+      <div style={cssVars} className="mossaico-editorial-sheet flex-1">
         <div className="mossaico-editorial-container">
           <article className="mossaico-article">
             <header className="mossaico-article-header">
               <p className="mossaico-article-index-label">
                 {publicationTitle} · Nº {String(issueNumber).padStart(2, '0')}
               </p>
-              <EditorialHeadline
-                as="h1"
-                text={articleTitle}
-                className="mossaico-article-title"
-              />
+              <h3 className="mossaico-article-title">
+                {articleTitle.trim() || 'Pieza sin título'}
+              </h3>
               {articleThesis.trim() && (
                 <p className="mossaico-article-thesis">{articleThesis.trim()}</p>
               )}

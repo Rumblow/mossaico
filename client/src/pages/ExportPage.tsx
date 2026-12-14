@@ -3,7 +3,7 @@ import { mossaicoApi } from '../api/mossaicoApi';
 import { EditionMosaicCover } from '../components/export/EditionMosaicCover';
 import { EditorialAuditPanel } from '../components/export/EditorialAuditPanel';
 import { AppShell } from '../components/layout/AppShell';
-import { EditorialHeadline, MossaicoMonogram } from '../components/layout/MossaicoBrand';
+import { MossaicoMonogram } from '../components/layout/MossaicoBrand';
 import { downloadSelfContainedHtml } from '../exporter/htmlExporter';
 import { downloadIssueJson } from '../exporter/jsonExporter';
 import { BlockRenderer } from '../renderer/blockRenderer';
@@ -66,18 +66,27 @@ export const ExportPage: React.FC = () => {
       issueNumber={tree?.issue.issue_number}
       themeMode="dark"
     >
-      <div className="mos-container py-10 space-y-10 print:p-0 print:max-w-none print:space-y-0">
+      <div className="bento print:!block print:!p-0 print:!max-w-none">
         {loading ? (
-          <div className="no-print rounded-tile border-2 border-mos-paper/50 p-12 text-center">
+          <div
+            style={{ gridColumn: 'span 12', gridRow: 'span 2' }}
+            className="no-print module-empty items-center justify-center text-center"
+          >
             <p className="mos-meta text-mos-paper">COMPILANDO MOSAICO DE EDICIÓN...</p>
           </div>
         ) : error || !tree ? (
-          <div className="no-print rounded-tile bg-mos-ambar text-mos-ink p-5">
-            <span className="mos-meta block mb-1">AVISO</span>
-            <p className="font-semibold">{error || 'Árbol de edición no disponible.'}</p>
+          <div
+            style={{ gridColumn: 'span 12', gridRow: 'span 1' }}
+            className="no-print module flex-row items-center gap-4"
+          >
+            <span className="state-tessera state-tessera-key" aria-hidden="true" />
+            <p className="text-[14px] leading-[24px]">
+              {error || 'Árbol de edición no disponible.'}
+            </p>
           </div>
         ) : (
           <>
+            {/* Fila 1–2: Resumen de auditoría (8x2 N2) + Exportar (4x2 N2) */}
             <EditorialAuditPanel
               tree={tree}
               onlyReady={onlyReady}
@@ -89,23 +98,27 @@ export const ExportPage: React.FC = () => {
               onPrintPdf={() => window.print()}
             />
 
-            {/* Pliego compilado sobre papel (listo para lectura integral o impresión directa a PDF) */}
-            <section style={cssVars} className="mossaico-editorial-sheet">
-              <div className="mossaico-editorial-container">
-                {/* Portada generativa de 6 columnas */}
-                <EditionMosaicCover
-                  publication={tree.publication}
-                  issue={tree.issue}
-                  allArticles={tree.articles}
-                  compiledCount={visibleArticles.length}
-                  dateLabel={dateLabel}
-                />
+            {/* Fila 3–5: Portada de la edición (12 x 3) · Único módulo N1 de la vista */}
+            <EditionMosaicCover
+              publication={tree.publication}
+              issue={tree.issue}
+              allArticles={tree.articles}
+              compiledCount={visibleArticles.length}
+              dateLabel={dateLabel}
+              style={{ gridColumn: 'span 12', gridRow: 'span 3' }}
+            />
 
+            {/* Pliego de lectura continua (12 columnas, N2) listo para impresión nativa a PDF */}
+            <section
+              style={{ gridColumn: 'span 12', ...cssVars }}
+              className="mossaico-editorial-sheet"
+            >
+              <div className="mossaico-editorial-container">
                 {visibleArticles.length === 0 ? (
-                  <div className="mos-tile-empty text-center p-10 space-y-2">
-                    <span className="mos-meta block">EDICIÓN SIN PIEZAS SELECCIONADAS</span>
-                    <p className="text-[15px] text-mos-ink/80">
-                      Aprueba al menos una pieza como <strong>ready</strong> en la Pauta o desactiva el filtro superior para inspeccionar borradores.
+                  <div className="text-center py-8 space-y-2">
+                    <span className="mos-meta block">EDICIÓN SIN PIEZAS COMPILADAS</span>
+                    <p className="text-[14px] leading-[24px] text-mos-ink/80">
+                      Aprueba al menos una pieza como <strong>ready</strong> en la Pauta o desactiva el filtro superior para revisar borradores.
                     </p>
                   </div>
                 ) : (
@@ -139,11 +152,7 @@ export const ExportPage: React.FC = () => {
                           <p className="mossaico-article-index-label">
                             PIEZA {String(index + 1).padStart(2, '0')} · {tree.publication.title}
                           </p>
-                          <EditorialHeadline
-                            as="h2"
-                            text={article.title}
-                            className="mossaico-article-title"
-                          />
+                          <h2 className="mossaico-article-title">{article.title}</h2>
                           {article.thesis && article.thesis.trim() && (
                             <p className="mossaico-article-thesis">
                               {article.thesis.trim()}
@@ -164,7 +173,6 @@ export const ExportPage: React.FC = () => {
                   </>
                 )}
 
-                {/* Pie de exportación normativo: monograma + "Compuesto con Mossaico" */}
                 <footer className="mossaico-colophon">
                   <div className="mossaico-colophon-brand">
                     <MossaicoMonogram size={24} />

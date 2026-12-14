@@ -168,7 +168,7 @@ function serializeArticleToHtml(
   return `<article id="article-${escapeHtml(article.id)}" class="mossaico-article">
         <header class="mossaico-article-header">
           <p class="mossaico-article-index-label">PIEZA ${String(index + 1).padStart(2, '0')} · ${escapeHtml(publicationTitle)}</p>
-          <h2 class="mossaico-article-title">${renderEditorialHeadlineHtml(article.title)}</h2>
+          <h2 class="mossaico-article-title">${escapeHtml(article.title)}</h2>
           ${thesisHtml}
         </header>
         <div class="mossaico-article-body">
@@ -263,7 +263,7 @@ body {
           <div class="mossaico-issue-meta">
             <span>${selectedArticles.length} ${selectedArticles.length === 1 ? 'PIEZA' : 'PIEZAS'} · ${escapeHtml(formattedDate)}</span>
             <span style="display:inline-flex;align-items:center;gap:8px;">
-              ${buildMonogramSvgMarkup(22)}
+              ${buildMonogramSvgMarkup(24)}
               <span>MOSSAICO</span>
             </span>
           </div>

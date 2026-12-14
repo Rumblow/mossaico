@@ -1,8 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { mossaicoApi } from '../api/mossaicoApi';
 import { AppShell } from '../components/layout/AppShell';
+import {
+  EditorialHeadline,
+  MagneticPillButton,
+  MagneticPillLink,
+} from '../components/layout/MossaicoBrand';
 import { BlockEditorList } from '../components/workshop/BlockEditorList';
 import { LiveEditorialPreview } from '../components/workshop/LiveEditorialPreview';
 import { SynthesisPanel } from '../components/workshop/SynthesisPanel';
@@ -14,6 +19,12 @@ import {
   BlockType,
   SourceNote,
 } from '../types';
+
+const STATE_TESSERA_CLASS: Record<ArticleStatus, string> = {
+  idea: 'state-tessera-idea',
+  draft: 'state-tessera-draft',
+  ready: 'state-tessera-ready',
+};
 
 export const ArticleWorkshopPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -205,13 +216,6 @@ export const ArticleWorkshopPage: React.FC = () => {
     }
   };
 
-  const selectStateStyle =
-    status === 'ready'
-      ? 'bg-mos-verde text-white border-mos-ink'
-      : status === 'draft'
-        ? 'bg-mos-ambar text-mos-ink border-mos-ink'
-        : 'bg-mos-piedra text-mos-ink border-mos-ink';
-
   return (
     <AppShell
       publicationTitle={workshop?.publication.title}
@@ -219,79 +223,107 @@ export const ArticleWorkshopPage: React.FC = () => {
       themeMode="light"
       syncStatus={syncStatus}
     >
-      {loading ? (
-        <div className="mos-container py-12">
-          <div className="mos-tile-empty p-12 text-center">
+      <div className="bento-auto">
+        {loading ? (
+          <div
+            style={{ gridColumn: 'span 12' }}
+            className="module-empty p-12 items-center justify-center text-center"
+          >
             <p className="mos-meta">ABRIENDO TALLER DE COMPOSICIÓN...</p>
           </div>
-        </div>
-      ) : error || !workshop ? (
-        <div className="mos-container py-12">
-          <div className="rounded-tile bg-mos-ambar text-mos-ink border-2 border-mos-ink p-5">
-            <span className="mos-meta block mb-1">AVISO DE TALLER</span>
-            <p className="font-semibold">{error || 'Pieza no disponible.'}</p>
+        ) : error || !workshop ? (
+          <div
+            style={{ gridColumn: 'span 12' }}
+            className="module flex-row items-center gap-4"
+          >
+            <span className="state-tessera state-tessera-draft" aria-hidden="true" />
+            <p className="text-[14px] leading-[24px]">
+              {error || 'Pieza no disponible.'}
+            </p>
           </div>
-        </div>
-      ) : (
-        <div className="flex flex-col lg:h-[calc(100vh-70px)]">
-          {/* Subcabecera normativa del Taller */}
-          <div className="bg-mos-paper border-b-2 border-mos-ink px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3 flex-1 min-w-[260px]">
-              <Link to="/issue" className="mos-pill-btn mos-pill-paper !px-4 shrink-0">
-                <ArrowLeft className="w-4 h-4" />
-                <span>Pauta</span>
-              </Link>
+        ) : (
+          <>
+            {/* Cabecera Bento del Taller (12 columnas): contiene el único Titular Display N1 y la única acción primaria de la vista */}
+            <header
+              style={{ gridColumn: 'span 12' }}
+              className="module module-lg gap-6"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <Link to="/issue" className="btn-tertiary !px-0">
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>Volver a pauta</span>
+                </Link>
 
-              <label htmlFor="workshop-title-input" className="sr-only">
-                Titular de la pieza
-              </label>
-              <input
-                id="workshop-title-input"
-                type="text"
-                value={title}
-                onChange={(e) => handleTitleChange(e.target.value)}
-                placeholder="Titular de la pieza..."
-                className="w-full min-h-[44px] bg-transparent font-display font-black text-[clamp(22px,2.5vw,32px)] leading-tight tracking-[-0.02em] text-mos-ink px-2"
-              />
-            </div>
+                <div className="flex flex-wrap items-center gap-4">
+                  <div className="inline-flex items-center gap-2">
+                    <span
+                      className={`state-tessera ${STATE_TESSERA_CLASS[status]}`}
+                      aria-hidden="true"
+                    />
+                    <label htmlFor="workshop-status-select" className="mos-meta">
+                      ESTADO:
+                    </label>
+                    <select
+                      id="workshop-status-select"
+                      value={status}
+                      onChange={(e) =>
+                        handleStatusChange(e.target.value as ArticleStatus)
+                      }
+                      className="mos-field !w-auto !py-0 font-mono !text-[12px] uppercase tracking-wider"
+                    >
+                      <option value="idea">IDEA</option>
+                      <option value="draft">DRAFT</option>
+                      <option value="ready">READY</option>
+                    </select>
+                  </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <label htmlFor="workshop-status-select" className="mos-meta">
-                ESTADO:
-              </label>
-              <select
-                id="workshop-status-select"
-                value={status}
-                onChange={(e) => handleStatusChange(e.target.value as ArticleStatus)}
-                className={`min-h-[44px] px-4 rounded-full border-2 font-mono text-[12px] uppercase tracking-wider font-medium cursor-pointer ${selectStateStyle}`}
-              >
-                <option value="idea" className="bg-mos-paper text-mos-ink">
-                  IDEA
-                </option>
-                <option value="draft" className="bg-mos-paper text-mos-ink">
-                  BORRADOR · DRAFT
-                </option>
-                <option value="ready" className="bg-mos-paper text-mos-ink">
-                  LISTO · READY
-                </option>
-              </select>
+                  {/* Única acción primaria terracota en el Taller */}
+                  {status !== 'ready' ? (
+                    <MagneticPillButton
+                      type="button"
+                      variant="primary"
+                      onClick={() => handleStatusChange('ready')}
+                    >
+                      <Check className="w-4 h-4" />
+                      <span>Aprobar como listo</span>
+                    </MagneticPillButton>
+                  ) : (
+                    <MagneticPillLink to="/issue/export" variant="primary">
+                      <span>Exportar edición</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </MagneticPillLink>
+                  )}
+                </div>
+              </div>
 
-              {status !== 'ready' && (
-                <button
-                  type="button"
-                  onClick={() => handleStatusChange('ready')}
-                  className="mos-pill-btn mos-pill-primary"
-                >
-                  <Check className="w-4 h-4" />
-                  <span>Aprobar como listo</span>
-                </button>
-              )}
-            </div>
-          </div>
+              <div className="space-y-4">
+                <EditorialHeadline
+                  as="h1"
+                  text={title}
+                  className="type-display text-mos-ink"
+                />
 
-          {/* Mesa tripartita del Taller: Síntesis | Bloques | Galerada */}
-          <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-0 overflow-hidden">
-            <div className="lg:col-span-3 h-full overflow-y-auto">
+                <div className="max-w-2xl space-y-2">
+                  <label
+                    htmlFor="workshop-title-input"
+                    className="mos-meta block text-mos-ink/75"
+                  >
+                    EDITAR TITULAR DE LA PIEZA
+                  </label>
+                  <input
+                    id="workshop-title-input"
+                    type="text"
+                    value={title}
+                    onChange={(e) => handleTitleChange(e.target.value)}
+                    placeholder="Titular de la pieza..."
+                    className="mos-field"
+                  />
+                </div>
+              </div>
+            </header>
+
+            {/* Tres módulos Bento alineados sin huecos: Síntesis (3) + Bloques (4) + Galerada (5) = 12 columnas */}
+            <div style={{ gridColumn: 'span 3' }}>
               <SynthesisPanel
                 thesis={thesis}
                 onChangeThesis={handleThesisChange}
@@ -303,7 +335,7 @@ export const ArticleWorkshopPage: React.FC = () => {
               />
             </div>
 
-            <div className="lg:col-span-4 h-full overflow-y-auto p-5 bg-mos-paper border-r-2 border-mos-ink">
+            <div style={{ gridColumn: 'span 4' }}>
               <BlockEditorList
                 blocks={blocks}
                 onLocalChangeContent={handleLocalChangeBlockContent}
@@ -314,7 +346,7 @@ export const ArticleWorkshopPage: React.FC = () => {
               />
             </div>
 
-            <div className="lg:col-span-5 h-full overflow-hidden">
+            <div style={{ gridColumn: 'span 5' }}>
               <LiveEditorialPreview
                 publicationTitle={workshop.publication.title}
                 issueNumber={workshop.issue.issue_number}
@@ -324,9 +356,9 @@ export const ArticleWorkshopPage: React.FC = () => {
                 theme={workshop.theme}
               />
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </div>
     </AppShell>
   );
 };

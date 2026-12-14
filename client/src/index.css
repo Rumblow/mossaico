@@ -3,19 +3,22 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   Mossaico — Sistema de Diseño "Normativo" (Fuente de verdad: client/design.md)
+   Mossaico — Sistema de Diseño "Normativo" v2 (Fuente: client/design.md)
+   Reglas transversales: Bento Grid 12 col · Jerarquía N1/N2/N3 · Ritmo 8px · Píldoras magnéticas
    ========================================================================== */
 
 :root {
-  /* Paleta base */
+  /* Color */
   --mos-ink: #111827;
   --mos-paper: #FAF6EC;
+  --mos-surface: #FFFFFF;
+  --mos-line: #E6DFCC;
   --mos-terracota: #C2562E;
   --mos-ambar: #F0B93B;
   --mos-verde: #2F855A;
   --mos-piedra: #D9D2BF;
 
-  /* Color por estado */
+  /* Estados */
   --state-idea: var(--mos-piedra);
   --state-draft: var(--mos-ambar);
   --state-ready: var(--mos-verde);
@@ -29,44 +32,57 @@
   --font-ui: "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  /* Espaciado (unidad base 8 px) */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 48px;
+  /* Espaciado estricto: múltiplos de 8 px */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 40px;
+  --space-6: 48px;
   --space-8: 64px;
+  --space-10: 80px;
+  --space-12: 96px;
 
-  /* Gramática de la tesela */
-  --tile-radius: 12px;
-  --tile-radius-sm: 3px;
-  --tile-gap: 8px;
-  --tile-gap-fine: 4px;
-  --tile-row: 150px;
-  --tile-row-cover: 120px;
+  /* Bento Grid */
+  --bento-cols: 12;
+  --bento-gap: 16px;
+  --bento-row: 160px;
+  --bento-row-cover: 120px;
+  --container: 1152px;
+  --page-pad: 32px;
+  --module-pad: 24px;
+  --module-pad-lg: 32px;
 
-  /* Layout */
-  --container: 1160px;
-  --bar-border: 2px;
-  --touch-min: 44px;
+  /* Formas */
+  --radius-module: 16px;
+  --radius-tile: 8px;
+  --radius-pill: 9999px;
+  --border-hair: 1px;
+  --border-strong: 2px;
+
+  /* Controles */
+  --control-h: 48px;
+  --bar-h: 72px;
+
+  /* Botón magnético */
+  --magnet-radius: 48px;
+  --magnet-max: 8px;
+  --magnet-ease: cubic-bezier(.22, 1, .36, 1);
+  --magnet-return: 320ms;
 }
 
-/* Temas de superficie de interfaz (Claro en Pauta/Taller, Oscuro en Auditoría/Exportación) */
+/* Temas de superficie */
+[data-theme="dark"] {
+  --bg: var(--mos-ink);
+  --fg: var(--mos-paper);
+  --bar-line: rgba(250, 246, 236, 0.22);
+}
+
 [data-theme="light"],
 :root {
   --bg: var(--mos-paper);
   --fg: var(--mos-ink);
-  --fg-muted: rgba(17, 24, 39, 0.74);
-  --rule-color: var(--mos-ink);
-}
-
-[data-theme="dark"] {
-  --bg: var(--mos-ink);
-  --fg: var(--mos-paper);
-  --fg-muted: rgba(250, 246, 236, 0.76);
-  --rule-color: var(--mos-paper);
+  --bar-line: var(--mos-line);
 }
 
 @layer base {
@@ -75,204 +91,325 @@
     background-color: var(--bg);
     color: var(--fg);
     font-family: var(--font-ui);
-    font-size: 15px;
-    line-height: 1.5;
+    font-size: 14px;
+    line-height: 24px;
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Accesibilidad: foco visible normativo (2px terracota + 2px offset) */
   *:focus-visible {
     outline: 2px solid var(--mos-terracota) !important;
     outline-offset: 2px !important;
   }
 }
 
-/* Utilidades estructurales del sistema de teselas */
-.mos-container {
-  max-width: var(--container);
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: var(--space-6);
-  padding-right: var(--space-6);
+/* Contenedor de ancho normativo (1152px + 32px de relleno lateral) */
+.mos-shell-inner {
+  max-width: calc(var(--container) + (var(--page-pad) * 2));
+  margin: 0 auto;
+  padding-left: var(--page-pad);
+  padding-right: var(--page-pad);
 }
 
-@media (max-width: 760px) {
-  .mos-container {
-    padding-left: var(--space-4);
-    padding-right: var(--space-4);
-  }
-}
-
-/* Grilla de Pauta: 4 columnas, junta de 8px, filas base de 150px; colapsa bajo 760px */
-.mos-pauta-grid {
+/* Contenedor Bento Grid (12 columnas, fila base 160px, junta 16px) */
+.bento {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: minmax(var(--tile-row), auto);
-  gap: var(--tile-gap);
+  grid-template-columns: repeat(var(--bento-cols), minmax(0, 1fr));
+  grid-auto-rows: minmax(var(--bento-row), auto);
+  gap: var(--bento-gap);
+  max-width: calc(var(--container) + (var(--page-pad) * 2));
+  margin: 0 auto;
+  padding: var(--space-4) var(--page-pad) var(--space-8);
 }
 
-@media (max-width: 760px) {
-  .mos-pauta-grid {
+/* Bento de flujo libre en altura para vistas de lectura continua o taller */
+.bento-auto {
+  display: grid;
+  grid-template-columns: repeat(var(--bento-cols), minmax(0, 1fr));
+  gap: var(--bento-gap);
+  max-width: calc(var(--container) + (var(--page-pad) * 2));
+  margin: 0 auto;
+  padding: var(--space-4) var(--page-pad) var(--space-8);
+}
+
+/* Módulo N2 por defecto: superficie blanca, borde fino 1px, radio 16px, relleno 24px */
+.module {
+  background: var(--mos-surface);
+  color: var(--mos-ink);
+  border: var(--border-hair) solid var(--mos-line);
+  border-radius: var(--radius-module);
+  padding: var(--module-pad);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.module-lg {
+  padding: var(--module-pad-lg);
+}
+
+.module-paper {
+  background: var(--mos-paper);
+  color: var(--mos-ink);
+  border: var(--border-hair) solid var(--mos-line);
+  border-radius: var(--radius-module);
+  padding: var(--module-pad);
+}
+
+/* Tesela vacía normativa en grilla bento: borde discontinuo 2px en tinta */
+.module-empty {
+  background: transparent;
+  border: var(--border-strong) dashed rgba(17, 24, 39, 0.28);
+  border-radius: var(--radius-module);
+  padding: var(--module-pad);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+[data-theme="dark"] .module-empty {
+  border-color: rgba(250, 246, 236, 0.28);
+}
+
+@media (max-width: 768px) {
+  .mos-shell-inner {
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+  }
+
+  .bento,
+  .bento-auto {
     grid-template-columns: minmax(0, 1fr);
     grid-auto-rows: auto;
+    padding: var(--space-3) var(--space-2) var(--space-6);
   }
 
-  .mos-pauta-grid > * {
+  .bento > *,
+  .bento-auto > * {
     grid-column: 1 / -1 !important;
     grid-row: auto !important;
   }
 }
 
-/* Teselas base: color plano, sin sombras ni degradados */
-.mos-tile {
-  border-radius: var(--tile-radius);
-  padding: var(--space-5);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  transition: transform 140ms ease;
+/* Escala tipográfica con interlineados múltiplos de 8 px (Sección 4) */
+.type-display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(40px, 5.5vw, 64px);
+  line-height: 64px;
+  letter-spacing: -0.02em;
 }
 
-.mos-tile-empty {
-  border-radius: var(--tile-radius);
-  border: 2px dashed var(--mos-ink);
-  background-color: var(--mos-paper);
-  padding: var(--space-5);
+@media (max-width: 768px) {
+  .type-display {
+    line-height: 48px;
+  }
 }
 
-.mos-tile-idea {
-  background-color: var(--state-idea);
-  color: var(--on-idea);
+.type-section {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 40px;
+  letter-spacing: -0.015em;
 }
 
-.mos-tile-draft {
-  background-color: var(--state-draft);
-  color: var(--on-draft);
+.type-module {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: -0.01em;
 }
 
-.mos-tile-ready {
-  background-color: var(--state-ready);
-  color: var(--on-ready);
+.type-counter {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 40px;
 }
 
-.mos-tile-terracota {
-  background-color: var(--mos-terracota);
-  color: var(--on-accent);
+.type-quote {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-style: italic;
+  font-size: 16px;
+  line-height: 24px;
 }
 
-/* Metadatos en JetBrains Mono */
 .mos-meta {
   font-family: var(--font-mono);
   font-size: 12px;
-  line-height: 1.3;
+  line-height: 16px;
   font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.06em;
 }
 
-/* Botones en píldora con altura táctil mínima de 44px */
-.mos-pill-btn {
+/* Tesela indicadora de estado de 16 px */
+.state-tessera {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.state-tessera-idea {
+  background-color: var(--state-idea);
+}
+
+.state-tessera-draft {
+  background-color: var(--state-draft);
+}
+
+.state-tessera-ready {
+  background-color: var(--state-ready);
+}
+
+.state-tessera-key {
+  background-color: var(--mos-terracota);
+}
+
+/* Botones de píldora y efecto magnético (Sección 9 y 10) */
+.btn-pill,
+.nav-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: var(--touch-min);
-  padding: 0 20px;
-  border-radius: 999px;
-  font-family: var(--font-ui);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.2;
+  gap: var(--space-1);
+  min-height: var(--control-h);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  font: 600 14px/24px var(--font-ui);
   text-decoration: none;
   cursor: pointer;
-  transition: opacity 120ms ease, background-color 120ms ease, color 120ms ease;
 }
 
-.mos-pill-btn:disabled {
-  opacity: 0.48;
+.btn-pill {
+  will-change: transform;
+  transition: transform var(--magnet-return) var(--magnet-ease),
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.btn-pill .btn-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  transition: transform var(--magnet-return) var(--magnet-ease);
+}
+
+.btn-pill.is-magnet {
+  transition: none;
+}
+
+.btn-pill.is-magnet .btn-label {
+  transition: none;
+}
+
+.btn-pill:disabled,
+.nav-pill:disabled {
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
-.mos-pill-primary {
+/* Variantes jerárquicas de botón */
+.btn-primary {
   background-color: var(--mos-terracota);
   color: #FFFFFF;
-  border: 2px solid var(--mos-terracota);
+  border: var(--border-hair) solid var(--mos-terracota);
 }
 
-.mos-pill-primary:hover:not(:disabled) {
+.btn-primary:hover:not(:disabled) {
   background-color: #AD4A25;
   border-color: #AD4A25;
 }
 
-.mos-pill-ink {
+.btn-secondary {
+  background-color: transparent;
+  color: var(--mos-ink);
+  border: var(--border-hair) solid var(--mos-ink);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--mos-paper);
+}
+
+.btn-on-tile-ink {
   background-color: var(--mos-ink);
   color: var(--mos-paper);
-  border: 2px solid var(--mos-ink);
+  border: var(--border-hair) solid var(--mos-ink);
 }
 
-.mos-pill-ink:hover:not(:disabled) {
-  opacity: 0.9;
-}
-
-.mos-pill-paper {
+.btn-on-tile-paper {
   background-color: var(--mos-paper);
   color: var(--mos-ink);
-  border: 2px solid var(--mos-ink);
+  border: var(--border-hair) solid var(--mos-paper);
 }
 
-.mos-pill-paper:hover:not(:disabled) {
-  background-color: var(--mos-piedra);
+/* Acción terciaria: texto con subrayado, sin relleno ni efecto magnético */
+.btn-tertiary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-h);
+  font: 600 14px/24px var(--font-ui);
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  background: transparent;
+  border: none;
+  padding: 0 var(--space-1);
+  cursor: pointer;
 }
 
-.mos-pill-paper-on-dark {
-  background-color: var(--mos-paper);
-  color: var(--mos-ink);
-  border: 2px solid var(--mos-paper);
+.btn-tertiary:hover {
+  color: var(--mos-terracota);
 }
 
-.mos-pill-paper-on-dark:hover:not(:disabled) {
-  background-color: var(--mos-piedra);
-  border-color: var(--mos-piedra);
-}
-
-/* Entradas de formulario sobre tesela terracota (borde 2px blanco, fondo transparente, texto blanco) */
-.mos-input-on-terracota {
+/* Controles de formulario N2: 48px de alto, borde 1px, radio 8px */
+.mos-field {
   width: 100%;
-  min-height: var(--touch-min);
-  padding: 10px 14px;
-  border-radius: var(--tile-radius);
-  border: 2px solid #FFFFFF;
-  background-color: transparent;
-  color: #FFFFFF;
-  font-family: var(--font-ui);
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.mos-input-on-terracota::placeholder {
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.mos-input-on-terracota:focus-visible {
-  outline: 2px solid #FFFFFF !important;
-  outline-offset: 2px !important;
-}
-
-/* Entradas de formulario sobre papel (borde 2px tinta) */
-.mos-input-on-paper {
-  width: 100%;
-  min-height: var(--touch-min);
-  padding: 10px 14px;
-  border-radius: var(--tile-radius);
-  border: 2px solid var(--mos-ink);
-  background-color: var(--mos-paper);
+  min-height: var(--control-h);
+  padding: 12px var(--space-2);
+  border-radius: var(--radius-tile);
+  border: var(--border-hair) solid rgba(17, 24, 39, 0.32);
+  background-color: var(--mos-surface);
   color: var(--mos-ink);
-  font-family: var(--font-ui);
-  font-size: 14px;
+  font: 400 14px/24px var(--font-ui);
 }
 
-.mos-input-on-paper::placeholder {
-  color: rgba(17, 24, 39, 0.62);
+.mos-field::placeholder {
+  color: rgba(17, 24, 39, 0.58);
+}
+
+.mos-field:focus {
+  border-color: var(--mos-ink);
+}
+
+/* Controles de icono táctiles de 48x48 px (no magnéticos) */
+.mos-icon-btn {
+  width: var(--control-h);
+  height: var(--control-h);
+  border-radius: var(--radius-tile);
+  border: var(--border-hair) solid var(--mos-line);
+  background-color: var(--mos-surface);
+  color: var(--mos-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.mos-icon-btn:hover:not(:disabled) {
+  border-color: var(--mos-ink);
+  background-color: var(--mos-paper);
+}
+
+.mos-icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 @media (prefers-reduced-motion: reduce) {

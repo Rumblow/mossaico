@@ -7,6 +7,8 @@ export default {
         mos: {
           ink: '#111827',
           paper: '#FAF6EC',
+          surface: '#FFFFFF',
+          line: '#E6DFCC',
           terracota: '#C2562E',
           ambar: '#F0B93B',
           verde: '#2F855A',
@@ -21,11 +23,12 @@ export default {
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       borderRadius: {
-        tile: '12px',
-        'tile-sm': '3px',
+        module: '16px',
+        tile: '8px',
+        pill: '9999px',
       },
       maxWidth: {
-        mosaic: '1160px',
+        bento: '1152px',
       },
     },
   },

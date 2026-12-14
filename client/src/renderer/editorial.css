@@ -1,11 +1,13 @@
 /* ==========================================================================
-   Mossaico — Hoja de Estilos Editorial "Normativo" (client/design.md)
-   Gobernada por CSS Custom Properties. Cero sombras, cero degradados.
+   Mossaico — Hoja de Estilos Editorial "Normativo" v2 (client/design.md)
+   Ritmo de 8 px · Bento Grid · Jerarquía de énfasis · Sin sombras ni degradados
    ========================================================================== */
 
 :root {
   --mos-ink: #111827;
   --mos-paper: #FAF6EC;
+  --mos-surface: #FFFFFF;
+  --mos-line: #E6DFCC;
   --mos-terracota: #C2562E;
   --mos-ambar: #F0B93B;
   --mos-verde: #2F855A;
@@ -14,7 +16,7 @@
   --surface-bg: #FAF6EC;
   --surface-subtle: #EFE9D8;
   --surface-callout: #E6DFCC;
-  --surface-border: #111827;
+  --surface-border: #E6DFCC;
   --ink-primary: #111827;
   --ink-secondary: #262F3F;
   --ink-muted: #424B5A;
@@ -39,16 +41,16 @@
   color: var(--ink-primary);
   font-family: var(--font-sans);
   font-size: var(--font-size-base);
-  line-height: var(--line-height-reading);
+  line-height: 24px;
   padding: var(--page-margin);
   box-sizing: border-box;
-  border: 2px solid var(--surface-border);
-  border-radius: 12px;
+  border: 1px solid var(--mos-line);
+  border-radius: 16px;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 768px) {
   .mossaico-editorial-sheet {
-    padding: 24px 18px;
+    padding: 24px 16px;
   }
 }
 
@@ -57,7 +59,7 @@
   margin: 0 auto;
 }
 
-/* Firma tipográfica: palabra clave en cursiva 500 terracota */
+/* Firma tipográfica: una palabra clave en cursiva 500 terracota (solo en titular display N1) */
 .mossaico-signature-word {
   font-family: var(--font-serif);
   font-style: italic;
@@ -65,17 +67,20 @@
   color: var(--accent-brand);
 }
 
-/* Portada generativa de edición: retícula de 6 columnas x 120px con tarjeta central en papel */
+/* Portada de edición (Módulo N1 de 12 x 3: retícula generativa con junta fina de 8px y tarjeta central en papel) */
 .mossaico-cover-mosaic {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   grid-auto-rows: minmax(120px, auto);
   gap: 8px;
-  margin-bottom: calc(var(--block-gap) * 2);
+  background-color: var(--mos-surface);
+  border: 1px solid var(--mos-line);
+  border-radius: 16px;
+  padding: 24px;
 }
 
 .mossaico-cover-tile {
-  border-radius: 12px;
+  border-radius: 8px;
   min-height: 120px;
 }
 
@@ -96,42 +101,44 @@
 }
 
 .mossaico-cover-tile-empty {
-  border: 2px dashed var(--surface-border);
-  background-color: var(--surface-bg);
+  border: 2px dashed rgba(17, 24, 39, 0.3);
+  background-color: var(--mos-paper);
 }
 
 .mossaico-cover-card {
   grid-column: 2 / 6;
   grid-row: 1 / 3;
-  background-color: var(--surface-bg);
+  background-color: var(--mos-paper);
   color: var(--ink-primary);
-  border: 2px solid var(--surface-border);
-  border-radius: 12px;
-  padding: 28px 32px;
+  border: 1px solid var(--mos-ink);
+  border-radius: 16px;
+  padding: 32px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 20px;
+  gap: 24px;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 768px) {
   .mossaico-cover-mosaic {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-auto-rows: minmax(64px, auto);
+    padding: 16px;
   }
 
   .mossaico-cover-card {
     grid-column: 1 / -1;
     grid-row: auto;
-    padding: 20px;
+    padding: 24px;
   }
 }
 
 .mossaico-publication-kicker {
   font-family: var(--font-mono);
   font-size: 12px;
+  line-height: 16px;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-primary);
   margin: 0;
@@ -139,17 +146,24 @@
 
 .mossaico-issue-title {
   font-family: var(--font-serif);
-  font-size: clamp(34px, 5vw, 50px);
-  line-height: 1.0;
+  font-size: clamp(36px, 5vw, 64px);
+  line-height: 64px;
   font-weight: 900;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   color: var(--ink-primary);
   margin: 0;
+}
+
+@media (max-width: 768px) {
+  .mossaico-issue-title {
+    line-height: 40px;
+  }
 }
 
 .mossaico-issue-meta {
   font-family: var(--font-mono);
   font-size: 12px;
+  line-height: 16px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-secondary);
@@ -157,26 +171,27 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-top: 14px;
-  border-top: 2px solid var(--surface-border);
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(17, 24, 39, 0.22);
 }
 
 /* Sumario de la edición */
 .mossaico-toc {
-  background-color: var(--surface-subtle);
-  border: 2px solid var(--surface-border);
-  border-radius: 12px;
+  background-color: var(--mos-surface);
+  border: 1px solid var(--mos-line);
+  border-radius: 16px;
   padding: 24px;
-  margin-bottom: calc(var(--block-gap) * 2.2);
+  margin-bottom: 48px;
 }
 
 .mossaico-toc-heading {
   font-family: var(--font-mono);
   font-size: 12px;
+  line-height: 16px;
   font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--ink-primary);
   margin: 0 0 16px 0;
 }
@@ -190,9 +205,9 @@
 .mossaico-toc-item {
   display: flex;
   align-items: baseline;
-  gap: 14px;
-  padding: 10px 0;
-  border-bottom: 1px solid rgba(17, 24, 39, 0.2);
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--mos-line);
 }
 
 .mossaico-toc-item:last-child {
@@ -202,17 +217,18 @@
 .mossaico-toc-index {
   font-family: var(--font-mono);
   font-size: 12px;
+  line-height: 16px;
   font-weight: 500;
   letter-spacing: 0.06em;
   color: var(--accent-brand);
-  min-width: 28px;
+  min-width: 24px;
 }
 
 .mossaico-toc-link {
   font-family: var(--font-serif);
-  font-weight: 900;
-  font-size: 18px;
-  line-height: 1.15;
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 32px;
   color: var(--ink-primary);
   text-decoration: none;
 }
@@ -221,11 +237,11 @@
   color: var(--accent-brand);
 }
 
-/* Pieza Editorial */
+/* Pieza Editorial (Titulares de sección en Fraunces 600 32px/40px para no competir con el Display N1) */
 .mossaico-article {
-  padding-bottom: calc(var(--block-gap) * 2);
-  margin-bottom: calc(var(--block-gap) * 2.2);
-  border-bottom: 2px solid var(--surface-border);
+  padding-bottom: 48px;
+  margin-bottom: 48px;
+  border-bottom: 1px solid var(--mos-line);
 }
 
 .mossaico-article:last-of-type {
@@ -234,37 +250,38 @@
 }
 
 .mossaico-article-header {
-  margin-bottom: calc(var(--block-gap) * 1.4);
+  margin-bottom: 32px;
 }
 
 .mossaico-article-index-label {
   font-family: var(--font-mono);
   font-size: 12px;
+  line-height: 16px;
   font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--accent-brand);
-  margin: 0 0 10px 0;
+  margin: 0 0 8px 0;
 }
 
 .mossaico-article-title {
   font-family: var(--font-serif);
-  font-size: clamp(32px, 4vw, 46px);
-  line-height: 1.02;
-  font-weight: 900;
-  letter-spacing: -0.02em;
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   color: var(--ink-primary);
   margin: 0 0 16px 0;
 }
 
 .mossaico-article-thesis {
   font-family: var(--font-serif);
-  font-size: 17px;
-  line-height: 1.4;
+  font-size: 16px;
+  line-height: 24px;
   font-weight: 500;
   font-style: italic;
   color: var(--ink-secondary);
-  border-left: 3px solid var(--accent-brand);
+  border-left: 2px solid var(--accent-brand);
   padding-left: 16px;
   margin: 0;
 }
@@ -272,61 +289,61 @@
 .mossaico-article-body {
   display: flex;
   flex-direction: column;
-  gap: var(--block-gap);
+  gap: 24px;
 }
 
-/* Bloques Semánticos (Teselas de lectura) */
+/* Bloques Semánticos */
 .mossaico-block-subheading {
   font-family: var(--font-serif);
   font-size: 24px;
-  line-height: 1.12;
-  font-weight: 900;
-  letter-spacing: -0.015em;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--ink-primary);
-  margin: 12px 0 0 0;
+  margin: 8px 0 0 0;
 }
 
 .mossaico-block-paragraph {
   font-family: var(--font-sans);
-  font-size: 15.5px;
-  line-height: 1.65;
+  font-size: 15px;
+  line-height: 24px;
   color: var(--ink-primary);
   margin: 0;
 }
 
 .mossaico-block-list {
   font-family: var(--font-sans);
-  font-size: 15.5px;
-  line-height: 1.65;
+  font-size: 15px;
+  line-height: 24px;
   color: var(--ink-primary);
   margin: 0;
-  padding-left: 22px;
+  padding-left: 24px;
 }
 
 .mossaico-block-list li + li {
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .mossaico-block-quote {
   margin: 8px 0;
-  padding: 12px 0 12px 20px;
-  border-left: 4px solid var(--accent-brand);
+  padding: 8px 0 8px 24px;
+  border-left: 2px solid var(--accent-brand);
   font-family: var(--font-serif);
-  font-size: 17px;
-  line-height: 1.4;
+  font-size: 16px;
+  line-height: 24px;
   font-weight: 500;
   font-style: italic;
   color: var(--ink-primary);
 }
 
 .mossaico-block-callout {
-  background-color: var(--surface-callout);
-  border: 2px solid var(--surface-border);
-  border-radius: 12px;
-  padding: 18px 20px;
+  background-color: var(--mos-surface);
+  border: 1px solid var(--mos-line);
+  border-radius: 16px;
+  padding: 24px;
   font-family: var(--font-sans);
-  font-size: 14.5px;
-  line-height: 1.55;
+  font-size: 14px;
+  line-height: 24px;
   color: var(--ink-primary);
 }
 
@@ -338,29 +355,30 @@
   display: block;
   width: 100%;
   height: auto;
-  border: 2px solid var(--surface-border);
-  border-radius: 12px;
-  background-color: var(--surface-subtle);
+  border: 1px solid var(--mos-line);
+  border-radius: 16px;
+  background-color: var(--mos-surface);
 }
 
 .mossaico-block-image-placeholder {
-  border: 2px dashed var(--surface-border);
-  background-color: var(--surface-bg);
+  border: 2px dashed rgba(17, 24, 39, 0.3);
+  background-color: var(--mos-paper);
   color: var(--ink-primary);
   font-family: var(--font-mono);
   font-size: 12px;
+  line-height: 16px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   text-align: center;
   padding: 32px 16px;
-  border-radius: 12px;
+  border-radius: 16px;
 }
 
 .mossaico-block-figcaption {
-  margin-top: 10px;
+  margin-top: 8px;
   font-family: var(--font-sans);
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: 14px;
+  line-height: 24px;
   color: var(--ink-secondary);
   display: flex;
   flex-wrap: wrap;
@@ -371,6 +389,7 @@
 .mossaico-block-credit {
   font-family: var(--font-mono);
   font-size: 12px;
+  line-height: 16px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--ink-primary);
@@ -380,30 +399,31 @@
   color: var(--accent-brand);
   font-weight: 600;
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 4px;
 }
 
-/* Pie de exportación normativo: monograma + "Compuesto con Mossaico" */
+/* Pie de exportación normativo */
 .mossaico-colophon {
   margin-top: 48px;
   padding-top: 24px;
-  border-top: 2px solid var(--surface-border);
+  border-top: 1px solid var(--mos-line);
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 16px;
 }
 
 .mossaico-colophon-brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   font-family: var(--font-mono);
   font-size: 12px;
+  line-height: 16px;
   font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.06em;
   color: var(--ink-primary);
 }
 
@@ -411,11 +431,12 @@
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 500;
-  font-size: 15px;
+  font-size: 16px;
+  line-height: 24px;
   color: var(--ink-secondary);
 }
 
-/* Reglas @media print limpias para exportación directa a PDF de alta fidelidad */
+/* Reglas @media print limpias para PDF */
 @media print {
   @page {
     size: A4;

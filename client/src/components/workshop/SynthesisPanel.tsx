@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, Edit2, Plus, Quote, Trash2, X } from 'lucide-react';
 import { SourceNote } from '../../types';
+import { MagneticPillButton } from '../layout/MossaicoBrand';
 
 export interface SynthesisPanelProps {
   thesis: string;
@@ -46,31 +47,32 @@ export const SynthesisPanel: React.FC<SynthesisPanelProps> = ({
   };
 
   return (
-    <aside className="flex flex-col h-full bg-mos-paper border-r-2 border-mos-ink">
-      {/* Tesis rectora fijada en cabecera del panel de síntesis */}
-      <div className="p-5 border-b-2 border-mos-ink space-y-2">
+    <aside className="module !justify-start gap-6 h-full">
+      {/* Tesis rectora */}
+      <div className="space-y-2 pb-6 border-b border-mos-line">
         <div className="flex items-center justify-between">
-          <label htmlFor="article-thesis-input" className="mos-meta text-mos-ink">
-            TESIS RECTORA DE LA PIEZA
-          </label>
-          <span className="mos-meta text-mos-terracota">SÍNTESIS</span>
+          <span className="mos-meta text-mos-ink/75">01 · SÍNTESIS</span>
         </div>
+        <h2 className="type-module text-mos-ink">Tesis rectora</h2>
+        <label htmlFor="article-thesis-input" className="sr-only">
+          Tesis rectora de la pieza
+        </label>
         <textarea
           id="article-thesis-input"
           rows={4}
           value={thesis}
           onChange={(e) => onChangeThesis(e.target.value)}
-          placeholder="Consigna la premisa argumental que gobierna todos los bloques de esta pieza..."
-          className="w-full rounded-tile border-2 border-mos-ink bg-mos-paper p-3 font-display italic font-medium text-[17px] leading-[1.4] text-mos-ink placeholder:text-mos-ink/60 resize-y"
+          placeholder="Consigna la premisa argumental que gobierna los bloques de esta pieza..."
+          className="mos-field type-quote resize-y"
         />
       </div>
 
-      {/* Banco de notas de síntesis (teselas piedra) */}
-      <div className="p-5 flex-1 overflow-y-auto space-y-4">
+      {/* Banco de notas vinculadas */}
+      <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="mos-meta">
-            NOTAS DE SÍNTESIS ({String(notes.length).padStart(2, '0')})
-          </h2>
+          <span className="mos-meta text-mos-ink/75">
+            NOTAS VINCULADAS ({String(notes.length).padStart(2, '0')})
+          </span>
         </div>
 
         <form onSubmit={handleCreateNote} className="space-y-2">
@@ -82,35 +84,36 @@ export const SynthesisPanel: React.FC<SynthesisPanelProps> = ({
             rows={3}
             value={newNoteBody}
             onChange={(e) => setNewNoteBody(e.target.value)}
-            placeholder="Registrar cita, cifra verificada o fuente primaria vinculada a esta pieza..."
-            className="w-full rounded-tile border-2 border-mos-ink bg-mos-paper p-3 text-[14px] text-mos-ink placeholder:text-mos-ink/60 resize-none"
+            placeholder="Registrar apunte, fuente o cifra verificada..."
+            className="mos-field resize-none"
           />
-          <button
+          <MagneticPillButton
             type="submit"
+            variant="secondary"
             disabled={submittingNote || !newNoteBody.trim()}
-            className="mos-pill-btn mos-pill-ink w-full"
+            className="w-full"
           >
             <Plus className="w-4 h-4" />
             <span>Incorporar nota</span>
-          </button>
+          </MagneticPillButton>
         </form>
 
-        <div className="space-y-2">
+        <div className="space-y-4 pt-2">
           {notes.length === 0 ? (
-            <div className="mos-tile-empty p-5 text-center space-y-2">
-              <span className="mos-meta block">00 · SIN NOTAS</span>
-              <p className="text-[13px] text-mos-ink/75">
-                Los fragmentos y fuentes que anotes aquí permanecerán junto al borrador.
+            <div className="module-empty p-4 text-center gap-2">
+              <span className="mos-meta text-mos-ink/70">00 · SIN NOTAS</span>
+              <p className="text-[14px] leading-[24px] text-mos-ink/70">
+                Los apuntes y fuentes quedarán vinculados a este taller.
               </p>
             </div>
           ) : (
             notes.map((note, idx) => (
               <div
                 key={note.id}
-                className="rounded-tile bg-mos-piedra text-mos-ink p-4 space-y-3"
+                className="module-paper !p-4 space-y-2"
               >
                 <div className="flex items-center justify-between">
-                  <span className="mos-meta">
+                  <span className="mos-meta text-mos-ink/75">
                     NOTA {String(idx + 1).padStart(2, '0')}
                   </span>
                 </div>
@@ -125,14 +128,14 @@ export const SynthesisPanel: React.FC<SynthesisPanelProps> = ({
                       rows={3}
                       value={editingBody}
                       onChange={(e) => setEditingBody(e.target.value)}
-                      className="w-full rounded-tile border-2 border-mos-ink bg-mos-paper p-2.5 text-[14px] text-mos-ink"
+                      className="mos-field"
                     />
                     <div className="flex justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => setEditingId(null)}
-                        aria-label="Cancelar edición de nota"
-                        className="w-11 h-11 rounded-full border-2 border-mos-ink bg-mos-paper text-mos-ink inline-flex items-center justify-center"
+                        aria-label="Cancelar edición"
+                        className="mos-icon-btn"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -140,7 +143,7 @@ export const SynthesisPanel: React.FC<SynthesisPanelProps> = ({
                         type="button"
                         onClick={() => handleSaveEdit(note.id)}
                         aria-label="Guardar nota"
-                        className="w-11 h-11 rounded-full bg-mos-ink text-mos-paper inline-flex items-center justify-center"
+                        className="mos-icon-btn"
                       >
                         <Check className="w-4 h-4" />
                       </button>
@@ -148,20 +151,20 @@ export const SynthesisPanel: React.FC<SynthesisPanelProps> = ({
                   </div>
                 ) : (
                   <>
-                    <p className="text-[14px] leading-relaxed whitespace-pre-wrap text-mos-ink">
+                    <p className="text-[14px] leading-[24px] whitespace-pre-wrap text-mos-ink">
                       {note.body}
                     </p>
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-mos-ink/20">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-mos-line">
                       <button
                         type="button"
                         onClick={() => onInsertNoteAsQuote(note.body)}
-                        className="mos-pill-btn mos-pill-paper !px-3.5 !text-[13px]"
+                        className="btn-tertiary !px-0"
                       >
                         <Quote className="w-3.5 h-3.5" />
                         <span>Insertar cita</span>
                       </button>
 
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => {
@@ -170,18 +173,18 @@ export const SynthesisPanel: React.FC<SynthesisPanelProps> = ({
                           }}
                           title="Editar nota"
                           aria-label="Editar nota"
-                          className="w-11 h-11 rounded-full border border-mos-ink/40 text-mos-ink hover:bg-mos-ink hover:text-mos-paper inline-flex items-center justify-center transition-colors"
+                          className="mos-icon-btn"
                         >
-                          <Edit2 className="w-3.5 h-3.5" />
+                          <Edit2 className="w-4 h-4" />
                         </button>
                         <button
                           type="button"
                           onClick={() => onDeleteNote(note.id)}
                           title="Retirar nota"
                           aria-label="Retirar nota"
-                          className="w-11 h-11 rounded-full border border-mos-ink/40 text-mos-ink hover:bg-mos-terracota hover:border-mos-terracota hover:text-white inline-flex items-center justify-center transition-colors"
+                          className="mos-icon-btn"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     </div>

@@ -7,8 +7,6 @@ export type CoverTileVariant = 'ready' | 'draft' | 'idea' | 'key' | 'empty';
 /**
  * Construye las 10 teselas perimetrales que rodean la tarjeta central (4x2)
  * en la portada generativa de 6 columnas x 3 filas (18 celdas totales: 8 de tarjeta + 10 de mosaico).
- * Cada tesela representa un bloque real de la edición coloreado por el estado de su pieza;
- * incluye siempre una tesela clave terracota.
  */
 export function computeGenerativeCoverTiles(
   articles: ExportedArticleNode[]
@@ -26,7 +24,6 @@ export function computeGenerativeCoverTiles(
   const tiles: CoverTileVariant[] = [];
   for (let i = 0; i < PERIMETER_SLOTS; i++) {
     if (i === 4) {
-      // Tesela clave de marca en terracota
       tiles.push('key');
     } else if (i < blockStates.length) {
       tiles.push(blockStates[i]);
@@ -46,12 +43,13 @@ export interface EditionMosaicCoverProps {
   allArticles: ExportedArticleNode[];
   compiledCount: number;
   dateLabel: string;
+  className?: string;
+  style?: React.CSSProperties;
 }
 
 /**
- * Portada de edición (Sección 5 y 7 de design.md):
- * Retícula de 6 columnas x 120px. Teselas coloreadas por estado de bloque con aria-hidden="true".
- * Tarjeta central en papel con rótulo mono, título Fraunces 900 de 50 px y pie con metadatos y marca.
+ * Portada de edición (Módulo N1 de 12 x 3 en Bento Grid, Sección 7 y 9 de design.md v2):
+ * Único módulo N1 de la vista Auditoría/Exportación. Contiene el único titular Display con firma en cursiva terracota.
  */
 export const EditionMosaicCover: React.FC<EditionMosaicCoverProps> = ({
   publication,
@@ -59,12 +57,13 @@ export const EditionMosaicCover: React.FC<EditionMosaicCoverProps> = ({
   allArticles,
   compiledCount,
   dateLabel,
+  className = '',
+  style,
 }) => {
   const tiles = computeGenerativeCoverTiles(allArticles);
 
   return (
-    <header className="mossaico-cover-mosaic">
-      {/* Tarjeta central de título (columnas 2..5, filas 1..2) */}
+    <header style={style} className={`mossaico-cover-mosaic ${className}`.trim()}>
       <div className="mossaico-cover-card">
         <p className="mossaico-publication-kicker">
           {publication.title} · EDICIÓN Nº {String(issue.issue_number).padStart(2, '0')}
@@ -81,13 +80,12 @@ export const EditionMosaicCover: React.FC<EditionMosaicCoverProps> = ({
             {compiledCount} {compiledCount === 1 ? 'PIEZA' : 'PIEZAS'} · {dateLabel}
           </span>
           <span className="inline-flex items-center gap-2">
-            <MossaicoMonogram size={22} />
+            <MossaicoMonogram size={24} />
             <span>MOSSAICO</span>
           </span>
         </div>
       </div>
 
-      {/* 10 teselas perimetrales generadas desde los bloques reales de la edición */}
       {tiles.map((variant, idx) => (
         <div
           key={idx}
