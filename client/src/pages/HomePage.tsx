@@ -30,9 +30,21 @@ const SERVICES = [
   },
   {
     num: '04',
+    title: 'Auditoría de cierre',
+    desc: 'Detecta tesis ausentes, borradores pendientes o imágenes sin crédito antes de salir.',
+    tessera: 'state-tessera-draft',
+  },
+  {
+    num: '05',
     title: 'Salida autónoma',
-    desc: 'Verifica el cierre y descarga la edición en HTML5 offline, PDF editorial o JSON.',
+    desc: 'Descarga la edición terminada en HTML5 offline, PDF editorial o respaldo JSON.',
     tessera: 'state-tessera-ready',
+  },
+  {
+    num: '06',
+    title: 'Base multiproyecto',
+    desc: 'Arquitectura desacoplada lista para escalar a múltiples cabeceras y sistemas visuales.',
+    tessera: 'state-tessera-idea',
   },
 ];
 
@@ -81,6 +93,7 @@ export const HomePage: React.FC = () => {
         }
       })
       .catch(() => {});
+
     return () => {
       mounted = false;
     };
@@ -124,7 +137,7 @@ export const HomePage: React.FC = () => {
         </div>
       </nav>
 
-      {/* Bento Grid serena de 3 filas limpias a pantalla completa */}
+      {/* Bento Grid serena a pantalla completa */}
       <main ref={mainRef} className="bento">
         {/* FILA 1: Hero amplio (8 col) + Lienzo geométrico de teselas (4 col) */}
         <section
@@ -171,25 +184,59 @@ export const HomePage: React.FC = () => {
           </p>
         </aside>
 
-        {/* FILA 2: Los 4 servicios esenciales (3 + 3 + 3 + 3 = 12 columnas limpias) */}
-        {SERVICES.map((srv) => (
-          <article
-            key={srv.num}
-            id={srv.num === '01' ? 'servicios' : undefined}
-            style={{ gridColumn: 'span 3', gridRow: 'span 1' }}
-            className="module gap-6"
-          >
-            <div className="flex items-center justify-between">
-              <span className={`state-tessera ${srv.tessera}`} aria-hidden="true" />
-              <span className="mos-meta text-mos-ink/45">{srv.num}</span>
+        {/* FILA 2: Carrusel en desplazamiento continuo e infinito (pausa suave al pasar el cursor) */}
+        <section
+          id="servicios"
+          style={{ gridColumn: 'span 12' }}
+          aria-label="Servicios de Mossaico"
+          className="mos-marquee-viewport py-1 min-w-0"
+        >
+          <div className="mos-marquee-track">
+            {/* Grupo primario */}
+            <div className="mos-marquee-group">
+              {SERVICES.map((srv) => (
+                <article
+                  key={`a-${srv.num}`}
+                  className="module mos-marquee-card min-h-[210px] gap-8"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className={`state-tessera ${srv.tessera}`} aria-hidden="true" />
+                    <span className="mos-meta text-mos-ink/45">{srv.num}</span>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    <h2 className="type-module text-mos-ink">{srv.title}</h2>
+                    <p className="text-[14.5px] leading-[23px] text-mos-ink/70">
+                      {srv.desc}
+                    </p>
+                  </div>
+                </article>
+              ))}
             </div>
 
-            <div className="space-y-2">
-              <h2 className="type-module text-mos-ink">{srv.title}</h2>
-              <p className="text-[14px] leading-[22px] text-mos-ink/70">{srv.desc}</p>
+            {/* Grupo gemelo para bucle continuo sin corte */}
+            <div className="mos-marquee-group" aria-hidden="true">
+              {SERVICES.map((srv) => (
+                <article
+                  key={`b-${srv.num}`}
+                  className="module mos-marquee-card min-h-[210px] gap-8"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className={`state-tessera ${srv.tessera}`} />
+                    <span className="mos-meta text-mos-ink/45">{srv.num}</span>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    <h2 className="type-module text-mos-ink">{srv.title}</h2>
+                    <p className="text-[14.5px] leading-[23px] text-mos-ink/70">
+                      {srv.desc}
+                    </p>
+                  </div>
+                </article>
+              ))}
             </div>
-          </article>
-        ))}
+          </div>
+        </section>
 
         {/* FILA 3: Recorrido limpio en una sola pieza horizontal de 3 estancias (12 columnas) */}
         <section

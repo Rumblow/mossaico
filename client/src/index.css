@@ -216,6 +216,47 @@
   justify-content: space-between;
 }
 
+/* Carrusel en movimiento continuo e infinito (marquee sin saltos) */
+@keyframes mos-marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.mos-marquee-viewport {
+  overflow: hidden;
+  width: 100%;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
+}
+
+.mos-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: mos-marquee-scroll 38s linear infinite;
+}
+
+.mos-marquee-viewport:hover .mos-marquee-track,
+.mos-marquee-viewport:focus-within .mos-marquee-track {
+  animation-play-state: paused;
+}
+
+.mos-marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--bento-gap);
+  padding-right: var(--bento-gap);
+}
+
+.mos-marquee-card {
+  width: clamp(300px, 28vw, 400px);
+  flex-shrink: 0;
+}
+
 [data-theme="dark"] .module-empty {
   border-color: rgba(250, 246, 236, 0.2);
 }
@@ -447,7 +488,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
+  *:not(.mos-marquee-track),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
