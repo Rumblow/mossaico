@@ -65,7 +65,7 @@ export const ExportPage: React.FC = () => {
       publicationTitle={tree?.publication.title}
       issueNumber={tree?.issue.issue_number}
       defaultArticleId={tree?.articles[0]?.id}
-      themeMode="dark"
+      themeMode="light"
     >
       <div className="bento print:!block print:!p-0 print:!max-w-none">
         {loading ? (
@@ -73,7 +73,7 @@ export const ExportPage: React.FC = () => {
             style={{ gridColumn: 'span 12', gridRow: 'span 2' }}
             className="no-print module-empty items-center justify-center text-center"
           >
-            <p className="mos-meta text-mos-paper">COMPILANDO MOSAICO DE EDICIÓN...</p>
+            <p className="mos-meta text-mos-ink/50">Compilando edición...</p>
           </div>
         ) : error || !tree ? (
           <div
@@ -112,7 +112,7 @@ export const ExportPage: React.FC = () => {
             {/* Pliego de lectura continua (12 columnas, N2) listo para impresión nativa a PDF */}
             <section
               style={{ gridColumn: 'span 12', ...cssVars }}
-              className="mossaico-editorial-sheet"
+              className="mossaico-editorial-sheet !bg-mos-surface"
             >
               <div className="mossaico-editorial-container">
                 {visibleArticles.length === 0 ? (
