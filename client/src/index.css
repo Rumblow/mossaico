@@ -367,7 +367,7 @@
   background-color: var(--mos-terracota);
 }
 
-/* Botones de píldora y efecto magnético */
+/* Botones de píldora (efecto magnético exclusivo en .btn-primary) */
 .btn-pill {
   display: inline-flex;
   align-items: center;
@@ -379,21 +379,25 @@
   font: 600 14px/24px var(--font-ui);
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.btn-pill.btn-primary {
   will-change: transform;
   transition: transform var(--magnet-return) var(--magnet-ease),
     background-color 140ms ease,
     border-color 140ms ease;
 }
 
-.btn-pill .btn-label {
+.btn-pill.btn-primary .btn-label {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
   transition: transform var(--magnet-return) var(--magnet-ease);
 }
 
-.btn-pill.is-magnet,
-.btn-pill.is-magnet .btn-label {
+.btn-pill.btn-primary.is-magnet,
+.btn-pill.btn-primary.is-magnet .btn-label {
   transition: none;
 }
 

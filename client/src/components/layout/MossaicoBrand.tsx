@@ -214,7 +214,8 @@ export function useMagneticButtons(mainRef: React.RefObject<HTMLElement | null>)
       }
 
       rafId = requestAnimationFrame(() => {
-        const pills = container.querySelectorAll<HTMLElement>('.btn-pill');
+        // Efecto magnético reservado exclusivamente a botones de alta jerarquía (.btn-primary, terracota)
+        const pills = container.querySelectorAll<HTMLElement>('.btn-pill.btn-primary');
         pills.forEach((btn) => {
           const isDisabled =
             (btn as HTMLButtonElement).disabled ||
@@ -290,12 +291,17 @@ export const MagneticPillButton: React.FC<MagneticPillButtonProps> = ({
   children,
   ...rest
 }) => {
+  const isMagnetic = variant === 'primary';
   return (
     <button
       className={`btn-pill ${VARIANT_CLASS[variant]} ${className}`.trim()}
       {...rest}
     >
-      <span className="btn-label">{children}</span>
+      {isMagnetic ? (
+        <span className="btn-label">{children}</span>
+      ) : (
+        children
+      )}
     </button>
   );
 };
@@ -310,12 +316,17 @@ export const MagneticPillLink: React.FC<MagneticPillLinkProps> = ({
   children,
   ...rest
 }) => {
+  const isMagnetic = variant === 'primary';
   return (
     <Link
       className={`btn-pill ${VARIANT_CLASS[variant]} ${className}`.trim()}
       {...rest}
     >
-      <span className="btn-label">{children}</span>
+      {isMagnetic ? (
+        <span className="btn-label">{children}</span>
+      ) : (
+        children
+      )}
     </Link>
   );
 };
