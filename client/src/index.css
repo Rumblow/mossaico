@@ -257,6 +257,12 @@
   flex-shrink: 0;
 }
 
+/* Transición cromática suave para las teselas vivas del lienzo 3x3 */
+.mos-living-tessera {
+  transition: background-color 1150ms cubic-bezier(.22, 1, .36, 1),
+    border-color 1150ms cubic-bezier(.22, 1, .36, 1);
+}
+
 [data-theme="dark"] .module-empty {
   border-color: rgba(250, 246, 236, 0.2);
 }
@@ -488,7 +494,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *:not(.mos-marquee-track),
+  *:not(.mos-marquee-track):not(.mos-living-tessera),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;

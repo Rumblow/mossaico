@@ -48,27 +48,62 @@ const SERVICES = [
   },
 ];
 
+type TesseraTone = 'paper' | 'piedra' | 'verde' | 'ambar' | 'terracota' | 'ink';
+
+const TONE_STYLES: Record<TesseraTone, { bg: string; border: string }> = {
+  paper: { bg: '#FAF6EC', border: '#EAE3D2' },
+  piedra: { bg: '#E3DDD0', border: '#E3DDD0' },
+  verde: { bg: '#2F855A', border: '#2F855A' },
+  ambar: { bg: '#F0B93B', border: '#F0B93B' },
+  terracota: { bg: '#C2562E', border: '#C2562E' },
+  ink: { bg: '#111827', border: '#111827' },
+};
+
+const MOSAIC_STATES: TesseraTone[][] = [
+  ['paper', 'piedra', 'verde', 'piedra', 'terracota', 'paper', 'ambar', 'paper', 'verde'],
+  ['piedra', 'verde', 'paper', 'ambar', 'paper', 'terracota', 'paper', 'verde', 'piedra'],
+  ['verde', 'paper', 'ambar', 'paper', 'terracota', 'piedra', 'piedra', 'ink', 'paper'],
+  ['paper', 'ambar', 'piedra', 'verde', 'piedra', 'paper', 'terracota', 'paper', 'verde'],
+  ['ambar', 'paper', 'verde', 'piedra', 'ink', 'ambar', 'paper', 'terracota', 'piedra'],
+  ['piedra', 'terracota', 'paper', 'paper', 'verde', 'piedra', 'verde', 'ambar', 'paper'],
+];
+
 /**
- * Composición geométrica serena de 3x3 teselas con una clave central terracota
+ * Composición geométrica viva de 3x3 teselas que muta suavemente cada 4 segundos
+ * con un ligero desfase diagonal entre celdas.
  */
 const CalmMosaicCanvas: React.FC = () => {
-  const cells = [
-    'bg-mos-paper border border-mos-line',
-    'bg-mos-piedra/65',
-    'bg-mos-verde',
-    'bg-mos-piedra/65',
-    'bg-mos-terracota',
-    'bg-mos-paper border border-mos-line',
-    'bg-mos-ambar',
-    'bg-mos-paper border border-mos-line',
-    'bg-mos-verde',
-  ];
+  const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setStep((prev) => (prev + 1) % MOSAIC_STATES.length);
+    }, 4000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  const currentPalette = MOSAIC_STATES[step];
 
   return (
     <div className="grid grid-cols-3 gap-3 flex-1 min-h-[200px]" aria-hidden="true">
-      {cells.map((cls, idx) => (
-        <div key={idx} className={`rounded-xl ${cls}`} />
-      ))}
+      {currentPalette.map((tone, idx) => {
+        const row = Math.floor(idx / 3);
+        const col = idx % 3;
+        const rippleDelayMs = (row + col) * 80;
+        const style = TONE_STYLES[tone];
+
+        return (
+          <div
+            key={idx}
+            style={{
+              backgroundColor: style.bg,
+              borderColor: style.border,
+              transitionDelay: `${rippleDelayMs}ms`,
+            }}
+            className="rounded-xl border mos-living-tessera"
+          />
+        );
+      })}
     </div>
   );
 };
