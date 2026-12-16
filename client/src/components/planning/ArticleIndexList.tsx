@@ -18,12 +18,6 @@ const STATE_TESSERA_CLASS: Record<ArticleStatus, string> = {
   ready: 'state-tessera-ready',
 };
 
-/**
- * Módulos de Pieza (4 x 2, N2) en la Bento Grid de 12 columnas (Sección 7 y 9 de design.md v2):
- * Superficie blanca, borde 1 px, radio 16 px, relleno 24 px.
- * Tesela de estado de 16 px + etiqueta mono -> título Fraunces 600 de 24 px -> cita cursiva de 16 px -> pie mono + botón secundario magnético.
- * Rellena la fila de 12 columnas sin huecos mediante teselas vacías de borde discontinuo si sobran columnas.
- */
 export const ArticleIndexList: React.FC<ArticleIndexListProps> = ({
   articles,
   onChangeStatus,
@@ -60,7 +54,6 @@ export const ArticleIndexList: React.FC<ArticleIndexListProps> = ({
     await onReorder(ids);
   };
 
-  // Cada módulo 4x2 ocupa 4 de las 12 columnas (3 módulos por fila). La grilla se llena sin huecos.
   const totalFourColModules = articles.length + 1;
   const remainder = totalFourColModules % 3;
   const emptyModulesToFill = remainder === 0 ? 0 : 3 - remainder;
@@ -75,23 +68,21 @@ export const ArticleIndexList: React.FC<ArticleIndexListProps> = ({
           onDragOver={(e) => e.preventDefault()}
           onDrop={() => handleDropOn(article.id)}
           style={{ gridColumn: 'span 4', gridRow: 'span 2' }}
-          className={`module gap-4 ${draggedId === article.id ? 'opacity-60' : ''}`}
+          className={`module gap-6 group ${draggedId === article.id ? 'opacity-60' : ''}`}
         >
-          {/* 1. Tesela de estado de 16 px + etiqueta mono + controles táctiles de 48 px */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-2">
-                <span
-                  className={`state-tessera ${STATE_TESSERA_CLASS[article.status]}`}
-                  aria-hidden="true"
-                />
-                <span className="mos-meta text-mos-ink">
-                  PIEZA {String(index + 1).padStart(2, '0')} · {article.status}
-                </span>
-              </div>
+          {/* Cabecera limpia en una sola línea: tesela + número a la izquierda, estado y acciones discretas a la derecha */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-2.5">
+              <span
+                className={`state-tessera ${STATE_TESSERA_CLASS[article.status]}`}
+                aria-hidden="true"
+              />
+              <span className="mos-meta text-mos-ink/50">
+                {String(index + 1).padStart(2, '0')}
+              </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1">
               <label htmlFor={`status-${article.id}`} className="sr-only">
                 Estado de {article.title}
               </label>
@@ -101,125 +92,102 @@ export const ArticleIndexList: React.FC<ArticleIndexListProps> = ({
                 onChange={(e) =>
                   onChangeStatus(article.id, e.target.value as ArticleStatus)
                 }
-                className="mos-field !w-auto !py-0 font-mono !text-[12px] uppercase tracking-wider"
+                className="h-9 px-2.5 rounded-lg border border-transparent hover:border-mos-line bg-transparent text-[13px] font-medium text-mos-ink/75 cursor-pointer"
               >
-                <option value="idea">IDEA</option>
-                <option value="draft">DRAFT</option>
-                <option value="ready">READY</option>
+                <option value="idea">Idea</option>
+                <option value="draft">Borrador</option>
+                <option value="ready">Listo</option>
               </select>
 
               <button
                 type="button"
                 disabled={index === 0}
                 onClick={() => moveByOffset(index, -1)}
-                title="Subir en la pauta"
+                title="Subir"
                 aria-label={`Subir pieza ${article.title}`}
-                className="mos-icon-btn"
+                className="mos-icon-btn !w-9 !h-9"
               >
-                <ArrowUp className="w-4 h-4" />
+                <ArrowUp className="w-3.5 h-3.5" />
               </button>
 
               <button
                 type="button"
                 disabled={index === articles.length - 1}
                 onClick={() => moveByOffset(index, 1)}
-                title="Bajar en la pauta"
+                title="Bajar"
                 aria-label={`Bajar pieza ${article.title}`}
-                className="mos-icon-btn"
+                className="mos-icon-btn !w-9 !h-9"
               >
-                <ArrowDown className="w-4 h-4" />
+                <ArrowDown className="w-3.5 h-3.5" />
               </button>
 
               <button
                 type="button"
                 onClick={() => {
-                  if (
-                    window.confirm(
-                      `¿Retirar la pieza «${article.title}» y todos sus bloques de la edición?`
-                    )
-                  ) {
+                  if (window.confirm(`¿Eliminar «${article.title}»?`)) {
                     onDelete(article.id);
                   }
                 }}
-                title="Retirar pieza"
-                aria-label={`Retirar pieza ${article.title}`}
-                className="mos-icon-btn"
+                title="Eliminar"
+                aria-label={`Eliminar pieza ${article.title}`}
+                className="mos-icon-btn !w-9 !h-9"
               >
-                <Trash2 className="w-4 h-4" />
+                <Trash2 className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
 
-          {/* 2. Título Fraunces 600 de 24px/32px + cita de tesis en cursiva 16px/24px */}
-          <div className="space-y-2 my-auto">
+          {/* Cuerpo aireado: titular + tesis breve */}
+          <div className="space-y-3 my-auto">
             <h2 className="type-module text-mos-ink">
               <Link
                 to={`/articles/${article.id}/edit`}
-                className="hover:underline decoration-1 underline-offset-4"
+                className="hover:text-mos-terracota transition-colors"
               >
                 {article.title}
               </Link>
             </h2>
 
-            {article.thesis && article.thesis.trim() ? (
-              <p className="type-quote text-mos-ink/75 line-clamp-3">
-                «{article.thesis.trim()}»
-              </p>
-            ) : (
-              <p className="type-quote text-mos-ink/70">
-                Tesis rectora pendiente de consignar en el taller.
+            {article.thesis && article.thesis.trim() && (
+              <p className="type-quote text-mos-ink/65 line-clamp-2">
+                {article.thesis.trim()}
               </p>
             )}
           </div>
 
-          {/* 3. Pie con metadatos mono y botón secundario magnético «Abrir taller» */}
-          <div className="pt-4 border-t border-mos-line flex flex-wrap items-center justify-between gap-2">
-            <span className="mos-meta text-mos-ink/75">
+          {/* Pie sereno sin bordes pesados */}
+          <div className="flex items-center justify-between gap-2 pt-2">
+            <span className="text-[13px] text-mos-ink/55">
               {article.block_count ?? 0}{' '}
-              {(article.block_count ?? 0) === 1 ? 'bloque' : 'bloques'} ·{' '}
-              {article.note_count ?? 0}{' '}
-              {(article.note_count ?? 0) === 1 ? 'nota' : 'notas'}
+              {(article.block_count ?? 0) === 1 ? 'bloque' : 'bloques'}
+              {(article.note_count ?? 0) > 0
+                ? ` · ${article.note_count} ${
+                    article.note_count === 1 ? 'nota' : 'notas'
+                  }`
+                : ''}
             </span>
 
             <MagneticPillLink
               to={`/articles/${article.id}/edit`}
               variant="secondary"
             >
-              <span>Abrir taller</span>
+              <span>Abrir</span>
               <ArrowRight className="w-4 h-4" />
             </MagneticPillLink>
           </div>
         </article>
       ))}
 
-      {/* Módulo N2 (4 x 2) de formulario para incorporar nueva pieza */}
       {newPieceModule}
 
-      {/* Teselas vacías (borde discontinuo 2 px) para cerrar la fila de 12 columnas sin huecos */}
+      {/* Módulos vacíos silenciosos (sin texto de relleno) para mantener la proporción de la retícula */}
       {Array.from({ length: emptyModulesToFill }).map((_, idx) => (
         <div
           key={`empty-slot-${idx}`}
-          aria-hidden={articles.length > 0}
+          aria-hidden="true"
           style={{ gridColumn: 'span 4', gridRow: 'span 2' }}
-          className="module-empty"
-        >
-          <div className="flex items-center justify-between">
-            <span className="mos-meta text-mos-ink/70">
-              {articles.length === 0 && idx === 0
-                ? 'PAUTA INICIAL'
-                : 'RESERVA DE RETÍCULA'}
-            </span>
-            {articles.length === 0 && idx === 0 && (
-              <span className="state-tessera state-tessera-key" aria-hidden="true" />
-            )}
-          </div>
-          <p className="type-quote text-mos-ink/70 max-w-xs">
-            {articles.length === 0 && idx === 0
-              ? 'Incorpora la primera pieza en el módulo contiguo para iniciar el mosaico editorial.'
-              : 'Espacio de pauta reservado para la siguiente pieza del número.'}
-          </p>
-          <span className="mos-meta text-mos-ink/70">TESELA DISPONIBLE</span>
-        </div>
+          className="module-empty hidden md:flex"
+        />
       ))}
     </>
   );

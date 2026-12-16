@@ -32,12 +32,9 @@ export const LiveEditorialPreview: React.FC<LiveEditorialPreviewProps> = ({
 
   return (
     <section className="module !justify-start gap-6 h-full">
-      <div className="space-y-2 pb-4 border-b border-mos-line">
-        <div className="flex items-center justify-between">
-          <span className="mos-meta text-mos-ink/75">03 · GALERADA EN VIVO</span>
-          <span className="mos-meta text-mos-ink/75">SISTEMA {theme.name}</span>
-        </div>
-        <h2 className="type-module text-mos-ink">Previsualización normativa</h2>
+      <div className="flex items-baseline justify-between">
+        <h2 className="type-module text-mos-ink">Vista previa</h2>
+        <span className="mos-meta text-mos-ink/45">{theme.name}</span>
       </div>
 
       <div style={cssVars} className="mossaico-editorial-sheet flex-1">

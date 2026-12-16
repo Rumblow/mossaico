@@ -4,7 +4,6 @@ import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { mossaicoApi } from '../api/mossaicoApi';
 import { AppShell } from '../components/layout/AppShell';
 import {
-  EditorialHeadline,
   MagneticPillButton,
   MagneticPillLink,
 } from '../components/layout/MossaicoBrand';
@@ -229,7 +228,7 @@ export const ArticleWorkshopPage: React.FC = () => {
             style={{ gridColumn: 'span 12' }}
             className="module-empty p-12 items-center justify-center text-center"
           >
-            <p className="mos-meta">ABRIENDO TALLER DE COMPOSICIÓN...</p>
+            <p className="mos-meta text-mos-ink/50">Abriendo taller...</p>
           </div>
         ) : error || !workshop ? (
           <div
@@ -237,93 +236,78 @@ export const ArticleWorkshopPage: React.FC = () => {
             className="module flex-row items-center gap-4"
           >
             <span className="state-tessera state-tessera-draft" aria-hidden="true" />
-            <p className="text-[14px] leading-[24px]">
-              {error || 'Pieza no disponible.'}
-            </p>
+            <p className="text-[14px]">{error || 'Pieza no disponible.'}</p>
           </div>
         ) : (
           <>
-            {/* Cabecera Bento del Taller (12 columnas): contiene el único Titular Display N1 y la única acción primaria de la vista */}
+            {/* Cabecera limpia en una sola franja con edición directa del título (sin duplicar titular + input) */}
             <header
               style={{ gridColumn: 'span 12' }}
-              className="module module-lg gap-6"
+              className="module !py-5 !px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
             >
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <Link to="/issue" className="btn-tertiary !px-0">
+              <div className="flex items-center gap-4 flex-1 min-w-0">
+                <Link to="/issue" className="btn-tertiary shrink-0">
                   <ArrowLeft className="w-4 h-4" />
-                  <span>Volver a pauta</span>
+                  <span>Pauta</span>
                 </Link>
 
-                <div className="flex flex-wrap items-center gap-4">
-                  <div className="inline-flex items-center gap-2">
-                    <span
-                      className={`state-tessera ${STATE_TESSERA_CLASS[status]}`}
-                      aria-hidden="true"
-                    />
-                    <label htmlFor="workshop-status-select" className="mos-meta">
-                      ESTADO:
-                    </label>
-                    <select
-                      id="workshop-status-select"
-                      value={status}
-                      onChange={(e) =>
-                        handleStatusChange(e.target.value as ArticleStatus)
-                      }
-                      className="mos-field !w-auto !py-0 font-mono !text-[12px] uppercase tracking-wider"
-                    >
-                      <option value="idea">IDEA</option>
-                      <option value="draft">DRAFT</option>
-                      <option value="ready">READY</option>
-                    </select>
-                  </div>
+                <span className="text-mos-line select-none">|</span>
 
-                  {/* Única acción primaria terracota en el Taller */}
-                  {status !== 'ready' ? (
-                    <MagneticPillButton
-                      type="button"
-                      variant="primary"
-                      onClick={() => handleStatusChange('ready')}
-                    >
-                      <Check className="w-4 h-4" />
-                      <span>Aprobar como listo</span>
-                    </MagneticPillButton>
-                  ) : (
-                    <MagneticPillLink to="/issue/export" variant="primary">
-                      <span>Exportar edición</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </MagneticPillLink>
-                  )}
-                </div>
+                <label htmlFor="workshop-title-input" className="sr-only">
+                  Título de la pieza
+                </label>
+                <input
+                  id="workshop-title-input"
+                  type="text"
+                  value={title}
+                  onChange={(e) => handleTitleChange(e.target.value)}
+                  placeholder="Título de la pieza..."
+                  className="w-full bg-transparent font-display font-semibold text-[clamp(20px,2.2vw,28px)] leading-tight text-mos-ink focus:outline-none"
+                />
               </div>
 
-              <div className="space-y-4">
-                <EditorialHeadline
-                  as="h1"
-                  text={title}
-                  className="type-display text-mos-ink"
-                />
-
-                <div className="max-w-2xl space-y-2">
-                  <label
-                    htmlFor="workshop-title-input"
-                    className="mos-meta block text-mos-ink/75"
-                  >
-                    EDITAR TITULAR DE LA PIEZA
-                  </label>
-                  <input
-                    id="workshop-title-input"
-                    type="text"
-                    value={title}
-                    onChange={(e) => handleTitleChange(e.target.value)}
-                    placeholder="Titular de la pieza..."
-                    className="mos-field"
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <div className="inline-flex items-center gap-2 px-3 h-11 rounded-lg bg-mos-paper border border-mos-line">
+                  <span
+                    className={`state-tessera ${STATE_TESSERA_CLASS[status]}`}
+                    aria-hidden="true"
                   />
+                  <label htmlFor="workshop-status-select" className="sr-only">
+                    Estado
+                  </label>
+                  <select
+                    id="workshop-status-select"
+                    value={status}
+                    onChange={(e) =>
+                      handleStatusChange(e.target.value as ArticleStatus)
+                    }
+                    className="bg-transparent text-[13.5px] font-medium text-mos-ink cursor-pointer focus:outline-none"
+                  >
+                    <option value="idea">Idea</option>
+                    <option value="draft">Borrador</option>
+                    <option value="ready">Listo</option>
+                  </select>
                 </div>
+
+                {status !== 'ready' ? (
+                  <MagneticPillButton
+                    type="button"
+                    variant="primary"
+                    onClick={() => handleStatusChange('ready')}
+                  >
+                    <Check className="w-4 h-4" />
+                    <span>Aprobar como listo</span>
+                  </MagneticPillButton>
+                ) : (
+                  <MagneticPillLink to="/issue/export" variant="primary">
+                    <span>Auditoría</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </MagneticPillLink>
+                )}
               </div>
             </header>
 
-            {/* Tres módulos Bento alineados sin huecos: Síntesis (3) + Bloques (4) + Galerada (5) = 12 columnas */}
-            <div style={{ gridColumn: 'span 3' }}>
+            <div style={{ gridColumn: 'span 3' }} className="flex flex-col">
               <SynthesisPanel
                 thesis={thesis}
                 onChangeThesis={handleThesisChange}
@@ -335,7 +319,7 @@ export const ArticleWorkshopPage: React.FC = () => {
               />
             </div>
 
-            <div style={{ gridColumn: 'span 4' }}>
+            <div style={{ gridColumn: 'span 4' }} className="flex flex-col">
               <BlockEditorList
                 blocks={blocks}
                 onLocalChangeContent={handleLocalChangeBlockContent}
@@ -346,7 +330,7 @@ export const ArticleWorkshopPage: React.FC = () => {
               />
             </div>
 
-            <div style={{ gridColumn: 'span 5' }}>
+            <div style={{ gridColumn: 'span 5' }} className="flex flex-col">
               <LiveEditorialPreview
                 publicationTitle={workshop.publication.title}
                 issueNumber={workshop.issue.issue_number}

@@ -49,29 +49,25 @@ export const SynthesisPanel: React.FC<SynthesisPanelProps> = ({
   return (
     <aside className="module !justify-start gap-6 h-full">
       {/* Tesis rectora */}
-      <div className="space-y-2 pb-6 border-b border-mos-line">
-        <div className="flex items-center justify-between">
-          <span className="mos-meta text-mos-ink/75">01 · SÍNTESIS</span>
-        </div>
-        <h2 className="type-module text-mos-ink">Tesis rectora</h2>
-        <label htmlFor="article-thesis-input" className="sr-only">
-          Tesis rectora de la pieza
+      <div className="space-y-3">
+        <label htmlFor="article-thesis-input" className="type-module text-mos-ink block">
+          Tesis
         </label>
         <textarea
           id="article-thesis-input"
-          rows={4}
+          rows={3}
           value={thesis}
           onChange={(e) => onChangeThesis(e.target.value)}
-          placeholder="Consigna la premisa argumental que gobierna los bloques de esta pieza..."
+          placeholder="Idea central de la pieza..."
           className="mos-field type-quote resize-y"
         />
       </div>
 
       {/* Banco de notas vinculadas */}
-      <div className="space-y-4">
+      <div className="space-y-3 pt-4 border-t border-mos-line/70">
         <div className="flex items-center justify-between">
-          <span className="mos-meta text-mos-ink/75">
-            NOTAS VINCULADAS ({String(notes.length).padStart(2, '0')})
+          <span className="mos-meta text-mos-ink/50">
+            Notas ({notes.length})
           </span>
         </div>
 

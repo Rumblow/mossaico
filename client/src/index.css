@@ -3,8 +3,7 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   Mossaico — Sistema de Diseño "Normativo" v2 (Fuente: client/design.md)
-   Reglas transversales: Bento Grid 12 col · Jerarquía N1/N2/N3 · Ritmo 8px · Píldoras magnéticas
+   Mossaico — Sistema Visual "Normativo" (Sereno, espacioso, pantalla completa)
    ========================================================================== */
 
 :root {
@@ -12,7 +11,7 @@
   --mos-ink: #111827;
   --mos-paper: #FAF6EC;
   --mos-surface: #FFFFFF;
-  --mos-line: #E6DFCC;
+  --mos-line: #EAE3D2;
   --mos-terracota: #C2562E;
   --mos-ambar: #F0B93B;
   --mos-verde: #2F855A;
@@ -22,17 +21,13 @@
   --state-idea: var(--mos-piedra);
   --state-draft: var(--mos-ambar);
   --state-ready: var(--mos-verde);
-  --on-idea: var(--mos-ink);
-  --on-draft: var(--mos-ink);
-  --on-ready: #FFFFFF;
-  --on-accent: #FFFFFF;
 
   /* Tipografía */
   --font-display: "Fraunces", Georgia, serif;
   --font-ui: "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  /* Espaciado estricto: múltiplos de 8 px */
+  /* Espaciado: múltiplos de 8 px con mayor respiración */
   --space-1: 8px;
   --space-2: 16px;
   --space-3: 24px;
@@ -40,54 +35,47 @@
   --space-5: 40px;
   --space-6: 48px;
   --space-8: 64px;
-  --space-10: 80px;
-  --space-12: 96px;
 
-  /* Bento Grid */
+  /* Bento Grid a pantalla completa con juntas amplias y limpias */
   --bento-cols: 12;
-  --bento-gap: 16px;
+  --bento-gap: 24px;
   --bento-row: 160px;
-  --bento-row-cover: 120px;
-  --container: 1152px;
   --page-pad: 32px;
-  --module-pad: 24px;
-  --module-pad-lg: 32px;
+  --module-pad: 32px;
+  --module-pad-lg: 48px;
 
   /* Formas */
   --radius-module: 16px;
   --radius-tile: 8px;
   --radius-pill: 9999px;
   --border-hair: 1px;
-  --border-strong: 2px;
 
   /* Controles */
   --control-h: 48px;
-  --bar-h: 72px;
 
   /* Botón magnético */
-  --magnet-radius: 48px;
-  --magnet-max: 8px;
   --magnet-ease: cubic-bezier(.22, 1, .36, 1);
   --magnet-return: 320ms;
 }
 
-/* Temas de superficie */
 [data-theme="dark"] {
   --bg: var(--mos-ink);
   --fg: var(--mos-paper);
-  --bar-line: rgba(250, 246, 236, 0.22);
 }
 
 [data-theme="light"],
 :root {
   --bg: var(--mos-paper);
   --fg: var(--mos-ink);
-  --bar-line: var(--mos-line);
 }
 
 @layer base {
   html,
-  body {
+  body,
+  #root {
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
     background-color: var(--bg);
     color: var(--fg);
     font-family: var(--font-ui);
@@ -102,36 +90,99 @@
   }
 }
 
-/* Contenedor de ancho normativo (1152px + 32px de relleno lateral) */
-.mos-shell-inner {
-  max-width: calc(var(--container) + (var(--page-pad) * 2));
-  margin: 0 auto;
-  padding-left: var(--page-pad);
-  padding-right: var(--page-pad);
+/* Cabecera integrada sin línea divisoria: aire limpio sobre el mismo lienzo */
+.mos-top-nav {
+  width: 100%;
+  padding: var(--page-pad) var(--page-pad) 8px var(--page-pad);
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
-/* Contenedor Bento Grid (12 columnas, fila base 160px, junta 16px) */
+/* Selector de estancias en mosaico: 3 teselas ensambladas en una pieza cohesiva */
+.mos-stage-mosaic {
+  display: inline-grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 6px;
+  padding: 6px;
+  border-radius: 14px;
+  background-color: var(--mos-surface);
+  border: 1px solid var(--mos-line);
+}
+
+[data-theme="dark"] .mos-stage-mosaic {
+  background-color: rgba(250, 246, 236, 0.06);
+  border-color: rgba(250, 246, 236, 0.16);
+}
+
+.mos-stage-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 9px;
+  font: 500 13.5px/20px var(--font-ui);
+  text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.mos-stage-cell-light {
+  color: rgba(17, 24, 39, 0.72);
+}
+
+.mos-stage-cell-light:hover {
+  background-color: var(--mos-paper);
+  color: var(--mos-ink);
+}
+
+.mos-stage-cell-light-active {
+  background-color: var(--mos-ink);
+  color: var(--mos-paper);
+  font-weight: 600;
+}
+
+.mos-stage-cell-dark {
+  color: rgba(250, 246, 236, 0.72);
+}
+
+.mos-stage-cell-dark:hover {
+  background-color: rgba(250, 246, 236, 0.08);
+  color: var(--mos-paper);
+}
+
+.mos-stage-cell-dark-active {
+  background-color: var(--mos-paper);
+  color: var(--mos-ink);
+  font-weight: 600;
+}
+
+/* Contenedor Bento Grid a pantalla completa */
 .bento {
   display: grid;
   grid-template-columns: repeat(var(--bento-cols), minmax(0, 1fr));
   grid-auto-rows: minmax(var(--bento-row), auto);
   gap: var(--bento-gap);
-  max-width: calc(var(--container) + (var(--page-pad) * 2));
-  margin: 0 auto;
-  padding: var(--space-4) var(--page-pad) var(--space-8);
+  width: 100%;
+  flex: 1;
+  padding: 16px var(--page-pad) var(--space-6) var(--page-pad);
+  box-sizing: border-box;
 }
 
-/* Bento de flujo libre en altura para vistas de lectura continua o taller */
 .bento-auto {
   display: grid;
   grid-template-columns: repeat(var(--bento-cols), minmax(0, 1fr));
   gap: var(--bento-gap);
-  max-width: calc(var(--container) + (var(--page-pad) * 2));
-  margin: 0 auto;
-  padding: var(--space-4) var(--page-pad) var(--space-8);
+  width: 100%;
+  flex: 1;
+  padding: 16px var(--page-pad) var(--space-6) var(--page-pad);
+  box-sizing: border-box;
 }
 
-/* Módulo N2 por defecto: superficie blanca, borde fino 1px, radio 16px, relleno 24px */
+/* Módulo N2 limpio y aireado */
 .module {
   background: var(--mos-surface);
   color: var(--mos-ink);
@@ -155,10 +206,9 @@
   padding: var(--module-pad);
 }
 
-/* Tesela vacía normativa en grilla bento: borde discontinuo 2px en tinta */
 .module-empty {
   background: transparent;
-  border: var(--border-strong) dashed rgba(17, 24, 39, 0.28);
+  border: 1.5px dashed rgba(17, 24, 39, 0.16);
   border-radius: var(--radius-module);
   padding: var(--module-pad);
   display: flex;
@@ -167,11 +217,13 @@
 }
 
 [data-theme="dark"] .module-empty {
-  border-color: rgba(250, 246, 236, 0.28);
+  border-color: rgba(250, 246, 236, 0.2);
 }
 
 @media (max-width: 768px) {
-  .mos-shell-inner {
+  .mos-top-nav,
+  .bento,
+  .bento-auto {
     padding-left: var(--space-2);
     padding-right: var(--space-2);
   }
@@ -180,7 +232,7 @@
   .bento-auto {
     grid-template-columns: minmax(0, 1fr);
     grid-auto-rows: auto;
-    padding: var(--space-3) var(--space-2) var(--space-6);
+    gap: 16px;
   }
 
   .bento > *,
@@ -188,36 +240,34 @@
     grid-column: 1 / -1 !important;
     grid-row: auto !important;
   }
+
+  .module-lg {
+    padding: 24px;
+  }
 }
 
-/* Escala tipográfica con interlineados múltiplos de 8 px (Sección 4) */
+/* Escala tipográfica serena */
 .type-display {
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: clamp(40px, 5.5vw, 64px);
-  line-height: 64px;
-  letter-spacing: -0.02em;
-}
-
-@media (max-width: 768px) {
-  .type-display {
-    line-height: 48px;
-  }
+  font-size: clamp(36px, 4.2vw, 60px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
 }
 
 .type-section {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 32px;
-  line-height: 40px;
+  font-size: 28px;
+  line-height: 36px;
   letter-spacing: -0.015em;
 }
 
 .type-module {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 24px;
-  line-height: 32px;
+  font-size: 22px;
+  line-height: 30px;
   letter-spacing: -0.01em;
 }
 
@@ -238,18 +288,18 @@
 
 .mos-meta {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 11.5px;
   line-height: 16px;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 
-/* Tesela indicadora de estado de 16 px */
+/* Tesela indicadora discreta (12 px) */
 .state-tessera {
-  width: 16px;
-  height: 16px;
-  border-radius: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
   display: inline-block;
   flex-shrink: 0;
 }
@@ -270,9 +320,8 @@
   background-color: var(--mos-terracota);
 }
 
-/* Botones de píldora y efecto magnético (Sección 9 y 10) */
-.btn-pill,
-.nav-pill {
+/* Botones de píldora y efecto magnético */
+.btn-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -283,9 +332,6 @@
   font: 600 14px/24px var(--font-ui);
   text-decoration: none;
   cursor: pointer;
-}
-
-.btn-pill {
   will-change: transform;
   transition: transform var(--magnet-return) var(--magnet-ease),
     background-color 140ms ease,
@@ -299,25 +345,20 @@
   transition: transform var(--magnet-return) var(--magnet-ease);
 }
 
-.btn-pill.is-magnet {
-  transition: none;
-}
-
+.btn-pill.is-magnet,
 .btn-pill.is-magnet .btn-label {
   transition: none;
 }
 
-.btn-pill:disabled,
-.nav-pill:disabled {
+.btn-pill:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-/* Variantes jerárquicas de botón */
 .btn-primary {
   background-color: var(--mos-terracota);
   color: #FFFFFF;
-  border: var(--border-hair) solid var(--mos-terracota);
+  border: 1px solid var(--mos-terracota);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -328,87 +369,80 @@
 .btn-secondary {
   background-color: transparent;
   color: var(--mos-ink);
-  border: var(--border-hair) solid var(--mos-ink);
+  border: 1px solid rgba(17, 24, 39, 0.28);
 }
 
 .btn-secondary:hover:not(:disabled) {
+  border-color: var(--mos-ink);
   background-color: var(--mos-paper);
 }
 
-.btn-on-tile-ink {
-  background-color: var(--mos-ink);
-  color: var(--mos-paper);
-  border: var(--border-hair) solid var(--mos-ink);
-}
-
-.btn-on-tile-paper {
-  background-color: var(--mos-paper);
-  color: var(--mos-ink);
-  border: var(--border-hair) solid var(--mos-paper);
-}
-
-/* Acción terciaria: texto con subrayado, sin relleno ni efecto magnético */
 .btn-tertiary {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  min-height: var(--control-h);
-  font: 600 14px/24px var(--font-ui);
+  gap: 6px;
+  min-height: 40px;
+  font: 500 14px/24px var(--font-ui);
   color: inherit;
   text-decoration: underline;
+  text-decoration-color: rgba(17, 24, 39, 0.3);
   text-underline-offset: 4px;
   background: transparent;
   border: none;
-  padding: 0 var(--space-1);
+  padding: 0;
   cursor: pointer;
 }
 
 .btn-tertiary:hover {
   color: var(--mos-terracota);
+  text-decoration-color: var(--mos-terracota);
 }
 
-/* Controles de formulario N2: 48px de alto, borde 1px, radio 8px */
+/* Campos de formulario limpios */
 .mos-field {
   width: 100%;
   min-height: var(--control-h);
   padding: 12px var(--space-2);
   border-radius: var(--radius-tile);
-  border: var(--border-hair) solid rgba(17, 24, 39, 0.32);
-  background-color: var(--mos-surface);
+  border: 1px solid var(--mos-line);
+  background-color: var(--mos-paper);
   color: var(--mos-ink);
   font: 400 14px/24px var(--font-ui);
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
 
 .mos-field::placeholder {
-  color: rgba(17, 24, 39, 0.58);
+  color: rgba(17, 24, 39, 0.46);
 }
 
 .mos-field:focus {
+  background-color: var(--mos-surface);
   border-color: var(--mos-ink);
 }
 
-/* Controles de icono táctiles de 48x48 px (no magnéticos) */
 .mos-icon-btn {
-  width: var(--control-h);
-  height: var(--control-h);
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-tile);
-  border: var(--border-hair) solid var(--mos-line);
-  background-color: var(--mos-surface);
-  color: var(--mos-ink);
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: rgba(17, 24, 39, 0.65);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
 .mos-icon-btn:hover:not(:disabled) {
-  border-color: var(--mos-ink);
+  border-color: var(--mos-line);
   background-color: var(--mos-paper);
+  color: var(--mos-ink);
 }
 
 .mos-icon-btn:disabled {
-  opacity: 0.35;
+  opacity: 0.28;
   cursor: not-allowed;
 }
 

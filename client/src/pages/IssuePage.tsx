@@ -93,47 +93,37 @@ export const IssuePage: React.FC = () => {
     await loadActiveIssue();
   };
 
-  // Módulo N2 (4 x 2) de formulario: campos de 48 px, borde 1 px, radio 8 px. «Crear pieza» es la única acción primaria (terracota) de la vista.
   const newPieceModule = (
     <section
       style={{ gridColumn: 'span 4', gridRow: 'span 2' }}
       aria-labelledby="new-piece-heading"
-      className="module gap-4"
+      className="module gap-6"
     >
-      <div className="space-y-2">
-        <div className="inline-flex items-center gap-2">
-          <span className="state-tessera state-tessera-key" aria-hidden="true" />
-          <span className="mos-meta text-mos-ink/75">NUEVA PIEZA</span>
-        </div>
+      <div className="flex items-center gap-2.5">
+        <span className="state-tessera state-tessera-key" aria-hidden="true" />
         <h2 id="new-piece-heading" className="type-module text-mos-ink">
-          Incorporar nueva pieza a la edición
+          Nueva pieza
         </h2>
       </div>
 
-      <form onSubmit={handleCreateArticle} className="space-y-4">
-        <div className="space-y-2">
-          <label
-            htmlFor="new-piece-title"
-            className="block text-[14px] leading-[24px] font-semibold text-mos-ink"
-          >
-            Titular de trabajo
+      <form onSubmit={handleCreateArticle} className="space-y-4 my-auto">
+        <div>
+          <label htmlFor="new-piece-title" className="sr-only">
+            Titular de la pieza
           </label>
           <input
             id="new-piece-title"
             type="text"
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
-            placeholder="Ej. La retícula como gramática del pensamiento"
+            placeholder="Título preliminar..."
             required
             className="mos-field"
           />
         </div>
 
-        <div className="space-y-2">
-          <label
-            htmlFor="new-piece-thesis"
-            className="block text-[14px] leading-[24px] font-semibold text-mos-ink"
-          >
+        <div>
+          <label htmlFor="new-piece-thesis" className="sr-only">
             Tesis rectora (opcional)
           </label>
           <input
@@ -141,7 +131,7 @@ export const IssuePage: React.FC = () => {
             type="text"
             value={newThesis}
             onChange={(e) => setNewThesis(e.target.value)}
-            placeholder="Premisa central de la pieza..."
+            placeholder="Tesis o enfoque (opcional)..."
             className="mos-field"
           />
         </div>
@@ -153,19 +143,20 @@ export const IssuePage: React.FC = () => {
             disabled={creating || !newTitle.trim()}
           >
             <Plus className="w-4 h-4" />
-            <span>{creating ? 'Incorporando...' : 'Crear pieza'}</span>
+            <span>{creating ? 'Creando...' : 'Crear pieza'}</span>
           </MagneticPillButton>
         </div>
       </form>
     </section>
   );
 
-  const progressSlots = Math.max(bundle?.articles.length ?? 0, 8);
+  const progressSlots = Math.max(bundle?.articles.length ?? 0, 6);
 
   return (
     <AppShell
       publicationTitle={bundle?.publication.title}
       issueNumber={bundle?.issue.issue_number}
+      defaultArticleId={bundle?.articles[0]?.id}
       themeMode="light"
     >
       <div className="bento">
@@ -174,19 +165,16 @@ export const IssuePage: React.FC = () => {
             style={{ gridColumn: 'span 12', gridRow: 'span 2' }}
             className="module-empty items-center justify-center text-center"
           >
-            <p className="mos-meta">CARGANDO PAUTA EDITORIAL...</p>
+            <p className="mos-meta text-mos-ink/50">Cargando pauta...</p>
           </div>
         ) : error ? (
           <div
             style={{ gridColumn: 'span 12', gridRow: 'span 1' }}
             className="module flex-row items-center justify-between gap-4"
           >
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
               <span className="state-tessera state-tessera-draft" aria-hidden="true" />
-              <div>
-                <span className="mos-meta block">AVISO DE CONEXIÓN</span>
-                <p className="text-[14px] leading-[24px]">{error}</p>
-              </div>
+              <p className="text-[14px]">{error}</p>
             </div>
             <MagneticPillButton
               type="button"
@@ -199,7 +187,6 @@ export const IssuePage: React.FC = () => {
         ) : (
           bundle && (
             <>
-              {/* Fila 1–2: Titular Display N1 (8x2) + Contadores N2 (4x2) */}
               <IssueMetadataHeader
                 issue={bundle.issue}
                 publication={bundle.publication}
@@ -208,7 +195,6 @@ export const IssuePage: React.FC = () => {
                 onUpdateIssue={handleUpdateIssue}
               />
 
-              {/* Fila 3–4+: Piezas (4x2 N2) + Nueva pieza (4x2 N2) + Teselas vacías de cierre */}
               <ArticleIndexList
                 articles={bundle.articles}
                 onChangeStatus={handleChangeArticleStatus}
@@ -217,30 +203,25 @@ export const IssuePage: React.FC = () => {
                 newPieceModule={newPieceModule}
               />
 
-              {/* Fila final (12 x 1) · Progreso de la edición (N3) + navegación terciaria a exportación */}
+              {/* Barra inferior limpia de avance de edición */}
               <footer
                 style={{ gridColumn: 'span 12', gridRow: 'span 1' }}
                 className="module gap-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="space-y-1">
-                    <span className="mos-meta text-mos-ink/75">
-                      PROGRESO DE LA EDICIÓN
-                    </span>
-                    <p className="text-[14px] leading-[24px] text-mos-ink/80">
-                      {counts.ready} de {counts.total}{' '}
-                      {counts.total === 1 ? 'pieza aprobada' : 'piezas aprobadas'} en estado{' '}
-                      <code className="font-mono text-[12px]">ready</code>.
-                    </p>
-                  </div>
+                  <span className="text-[14px] text-mos-ink/70">
+                    <strong className="font-semibold text-mos-ink">
+                      {counts.ready} de {counts.total}
+                    </strong>{' '}
+                    {counts.total === 1 ? 'pieza lista' : 'piezas listas'} para exportar
+                  </span>
 
                   <Link to="/issue/export" className="btn-tertiary">
-                    <span>Ir a exportación</span>
+                    <span>Ir a auditoría</span>
                     <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>
 
-                {/* Fila de teselas de 16 px separadas por junta fina de 8 px */}
                 <div className="flex items-center gap-2" aria-hidden="true">
                   {Array.from({ length: progressSlots }).map((_, idx) => {
                     const art = bundle.articles[idx];
@@ -248,7 +229,7 @@ export const IssuePage: React.FC = () => {
                       return (
                         <span
                           key={idx}
-                          className="h-4 flex-1 rounded-tile border-2 border-dashed border-mos-ink/25"
+                          className="h-2.5 flex-1 rounded-full bg-mos-paper border border-mos-line"
                         />
                       );
                     }
@@ -261,7 +242,7 @@ export const IssuePage: React.FC = () => {
                     return (
                       <span
                         key={art.id}
-                        className={`h-4 flex-1 rounded-tile ${bgClass}`}
+                        className={`h-2.5 flex-1 rounded-full ${bgClass}`}
                       />
                     );
                   })}

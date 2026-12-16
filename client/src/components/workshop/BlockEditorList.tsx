@@ -106,17 +106,9 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
 
   return (
     <section className="module !justify-start gap-6 h-full">
-      <div className="space-y-2 pb-4 border-b border-mos-line">
-        <div className="flex items-center justify-between">
-          <span className="mos-meta text-mos-ink/75">
-            02 · COMPOSICIÓN ({String(blocks.length).padStart(2, '0')} BLOQUES)
-          </span>
-        </div>
-        <h2 className="type-module text-mos-ink">Teselas semánticas</h2>
-        <p className="text-[14px] leading-[24px] text-mos-ink/75">
-          Atajos: <code className="font-mono text-[12px]">Ctrl+Enter</code> nuevo bloque ·{' '}
-          <code className="font-mono text-[12px]">Alt+↑/↓</code> reordenar.
-        </p>
+      <div className="flex items-baseline justify-between">
+        <h2 className="type-module text-mos-ink">Bloques</h2>
+        <span className="mos-meta text-mos-ink/45">{blocks.length}</span>
       </div>
 
       {/* Lista de bloques con junta de 16 px */}

@@ -1,32 +1,51 @@
 import React, { useEffect, useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { MossaicoMonogram, useMagneticButtons } from './MossaicoBrand';
 
 export interface AppShellProps {
   publicationTitle?: string;
   issueNumber?: number;
+  defaultArticleId?: string;
   themeMode?: 'light' | 'dark';
   syncStatus?: 'idle' | 'saving' | 'saved' | 'error';
   rightActions?: React.ReactNode;
   children: React.ReactNode;
 }
 
+const LAST_ARTICLE_STORAGE_KEY = 'mossaico_active_article_id';
+
 export const AppShell: React.FC<AppShellProps> = ({
   publicationTitle = 'Cuadernos Mossaico',
   issueNumber,
+  defaultArticleId,
   themeMode = 'light',
   syncStatus = 'idle',
   rightActions,
   children,
 }) => {
   const location = useLocation();
+  const params = useParams<{ id?: string }>();
   const mainRef = useRef<HTMLElement | null>(null);
   useMagneticButtons(mainRef);
 
-  const isIssuePage = location.pathname === '/issue' || location.pathname === '/';
-  const isExportPage = location.pathname.startsWith('/issue/export');
+  const isIssuePage = location.pathname === '/issue';
   const isWorkshopPage = location.pathname.startsWith('/articles/');
+  const isExportPage = location.pathname.startsWith('/issue/export');
   const isDark = themeMode === 'dark';
+
+  useEffect(() => {
+    const candidateId = params.id || defaultArticleId;
+    if (candidateId && typeof window !== 'undefined') {
+      window.sessionStorage.setItem(LAST_ARTICLE_STORAGE_KEY, candidateId);
+    }
+  }, [params.id, defaultArticleId]);
+
+  const storedArticleId =
+    typeof window !== 'undefined'
+      ? window.sessionStorage.getItem(LAST_ARTICLE_STORAGE_KEY) || undefined
+      : undefined;
+
+  const targetWorkshopId = params.id || defaultArticleId || storedArticleId;
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', themeMode);
@@ -35,103 +54,128 @@ export const AppShell: React.FC<AppShellProps> = ({
     };
   }, [themeMode]);
 
-  // Sección 9: Navegación en píldoras: la activa con relleno tinta (o papel sobre oscuro); las inactivas sin relleno. Sin efecto magnético.
-  const activeNavClass = isDark
-    ? 'bg-mos-paper text-mos-ink'
-    : 'bg-mos-ink text-mos-paper';
-
-  const inactiveNavClass = isDark
-    ? 'bg-transparent text-mos-paper/85 hover:text-mos-paper hover:bg-mos-paper/10'
-    : 'bg-transparent text-mos-ink/80 hover:text-mos-ink hover:bg-mos-ink/5';
+  const stageClass = (active: boolean) => {
+    if (isDark) {
+      return active
+        ? 'mos-stage-cell mos-stage-cell-dark-active'
+        : 'mos-stage-cell mos-stage-cell-dark';
+    }
+    return active
+      ? 'mos-stage-cell mos-stage-cell-light-active'
+      : 'mos-stage-cell mos-stage-cell-light';
+  };
 
   return (
     <div
       data-theme={themeMode}
-      className={`min-h-screen flex flex-col ${
+      className={`min-h-screen w-full flex flex-col ${
         isDark ? 'bg-mos-ink text-mos-paper' : 'bg-mos-paper text-mos-ink'
       }`}
     >
-      {/* Barra de navegación v2: altura 72 px, fondo del tema, borde inferior 1 px, monograma 32 px */}
-      <header
-        style={{ minHeight: 'var(--bar-h)', borderBottomColor: 'var(--bar-line)' }}
-        className={`no-print sticky top-0 z-30 border-b flex items-center ${
-          isDark ? 'bg-mos-ink text-mos-paper' : 'bg-mos-paper text-mos-ink'
-        }`}
-      >
-        <div className="mos-shell-inner w-full py-2 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4 min-w-0">
-            <Link
-              to="/issue"
-              className="inline-flex items-center gap-4 min-h-[48px]"
-            >
-              <MossaicoMonogram size={32} inverted={isDark} />
-              <span className="font-display font-black text-[24px] leading-[32px] tracking-tight">
-                Mossaico
-              </span>
-            </Link>
-
-            <span className="mos-meta hidden md:inline-block truncate opacity-75">
-              / {publicationTitle}
-              {issueNumber !== undefined
-                ? ` · Nº ${String(issueNumber).padStart(2, '0')}`
-                : ''}
+      {/* Cabecera serena e integrada (cero línea divisoria, un solo bloque mosaico compacto para las 3 estancias) */}
+      <nav aria-label="Navegación principal" className="no-print mos-top-nav">
+        <div className="flex items-center gap-4">
+          <Link
+            to="/"
+            title="Volver a la presentación de Mossaico"
+            className="inline-flex items-center gap-3"
+          >
+            <MossaicoMonogram size={30} inverted={isDark} />
+            <span className="font-display font-black text-[22px] leading-[28px] tracking-tight">
+              Mossaico
             </span>
-          </div>
+          </Link>
 
-          <nav className="flex flex-wrap items-center gap-2" aria-label="Navegación de edición">
+          <span className="hidden sm:inline-block opacity-30">/</span>
+
+          <span className="hidden sm:inline-block text-[13.5px] opacity-70">
+            {publicationTitle}
+            {issueNumber !== undefined ? ` · Nº ${issueNumber}` : ''}
+          </span>
+
+          {syncStatus !== 'idle' && (
+            <span
+              role="status"
+              className="inline-flex items-center gap-2 mos-meta opacity-75 ml-2"
+            >
+              <span
+                className={`state-tessera !w-2 !h-2 ${
+                  syncStatus === 'saving'
+                    ? 'state-tessera-draft'
+                    : syncStatus === 'saved'
+                      ? 'state-tessera-ready'
+                      : 'state-tessera-key'
+                }`}
+              />
+              <span>
+                {syncStatus === 'saving'
+                  ? 'Guardando'
+                  : syncStatus === 'saved'
+                    ? 'Guardado'
+                    : 'Error'}
+              </span>
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-4">
+          {/* Mosaico compacto de 3 teselas para las estancias */}
+          <div className="mos-stage-mosaic" role="menubar">
             <Link
               to="/issue"
-              className={`nav-pill ${isIssuePage ? activeNavClass : inactiveNavClass}`}
+              aria-current={isIssuePage ? 'page' : undefined}
+              className={stageClass(isIssuePage)}
             >
-              <span>01 · Pauta</span>
+              <span
+                className={`w-2 h-2 rounded-[2px] ${
+                  isIssuePage ? 'bg-mos-terracota' : 'bg-mos-piedra'
+                }`}
+                aria-hidden="true"
+              />
+              <span>Pauta</span>
             </Link>
 
-            {isWorkshopPage && (
-              <span
-                className={`nav-pill ${activeNavClass}`}
-                aria-current="page"
+            {targetWorkshopId ? (
+              <Link
+                to={`/articles/${targetWorkshopId}/edit`}
+                aria-current={isWorkshopPage ? 'page' : undefined}
+                className={stageClass(isWorkshopPage)}
               >
-                <span>02 · Taller</span>
+                <span
+                  className={`w-2 h-2 rounded-[2px] ${
+                    isWorkshopPage ? 'bg-mos-terracota' : 'bg-mos-ambar'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>Taller</span>
+              </Link>
+            ) : (
+              <span className="mos-stage-cell opacity-40 cursor-default">
+                <span className="w-2 h-2 rounded-[2px] bg-mos-piedra" aria-hidden="true" />
+                <span>Taller</span>
               </span>
             )}
 
             <Link
               to="/issue/export"
-              className={`nav-pill ${isExportPage ? activeNavClass : inactiveNavClass}`}
+              aria-current={isExportPage ? 'page' : undefined}
+              className={stageClass(isExportPage)}
             >
-              <span>03 · Auditoría</span>
+              <span
+                className={`w-2 h-2 rounded-[2px] ${
+                  isExportPage ? 'bg-mos-terracota' : 'bg-mos-verde'
+                }`}
+                aria-hidden="true"
+              />
+              <span>Auditoría</span>
             </Link>
-          </nav>
+          </div>
 
-          {(syncStatus !== 'idle' || rightActions) && (
-            <div className="flex items-center gap-4">
-              {syncStatus !== 'idle' && (
-                <span role="status" className="inline-flex items-center gap-2 mos-meta">
-                  <span
-                    className={`state-tessera ${
-                      syncStatus === 'saving'
-                        ? 'state-tessera-draft'
-                        : syncStatus === 'saved'
-                          ? 'state-tessera-ready'
-                          : 'state-tessera-key'
-                    }`}
-                  />
-                  <span>
-                    {syncStatus === 'saving'
-                      ? 'GUARDANDO'
-                      : syncStatus === 'saved'
-                        ? 'GUARDADO'
-                        : 'ERROR DE GUARDADO'}
-                  </span>
-                </span>
-              )}
-              {rightActions}
-            </div>
-          )}
+          {rightActions}
         </div>
-      </header>
+      </nav>
 
-      <main ref={mainRef} className="flex-1">
+      <main ref={mainRef} className="flex-1 flex flex-col w-full">
         {children}
       </main>
     </div>

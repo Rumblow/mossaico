@@ -64,6 +64,7 @@ export const ExportPage: React.FC = () => {
     <AppShell
       publicationTitle={tree?.publication.title}
       issueNumber={tree?.issue.issue_number}
+      defaultArticleId={tree?.articles[0]?.id}
       themeMode="dark"
     >
       <div className="bento print:!block print:!p-0 print:!max-w-none">
