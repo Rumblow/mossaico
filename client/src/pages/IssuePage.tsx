@@ -27,7 +27,7 @@ import {
 type IssueTab = 'sumario' | 'portada' | 'tema';
 
 export const IssuePage: React.FC = () => {
-  const { t } = useI18n();
+  const { t, localizeText } = useI18n();
   const [bundle, setBundle] = useState<IssueBundleResponse | null>(null);
   const [activeTab, setActiveTab] = useState<IssueTab>('sumario');
   const [loading, setLoading] = useState(true);
@@ -339,7 +339,7 @@ export const IssuePage: React.FC = () => {
                 </div>
 
                 <span className="mos-meta text-mos-ink/45">
-                  {t.planning.activeThemePrefix} {bundle.theme.name}
+                  {t.planning.activeThemePrefix} {localizeText(bundle.theme.name)}
                 </span>
               </div>
 

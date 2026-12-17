@@ -63,8 +63,11 @@ export const EditionMosaicCover: React.FC<EditionMosaicCoverProps> = ({
   className = '',
   style,
 }) => {
-  const { t } = useI18n();
+  const { t, localizeText } = useI18n();
   const cover = coverOverride ?? resolveIssueCoverConfig(issue, articles);
+  const pubTitle = localizeText(publication.title);
+  const issueLabel = localizeText(cover.issue_label);
+  const coverCredit = localizeText(cover.cover_image.credit);
   const featuredArticles = cover.featured_article_ids
     .map((id) => articles.find((a) => a.id === id))
     .filter((a): a is NonNullable<typeof a> => Boolean(a));
@@ -96,9 +99,9 @@ export const EditionMosaicCover: React.FC<EditionMosaicCoverProps> = ({
         <div className="mossaico-cover-bleed-scrim" aria-hidden="true" />
 
         <div className="mossaico-cover-bleed-layer mossaico-cover-topline">
-          <span>{publication.title}</span>
+          <span>{pubTitle}</span>
           <span>
-            {cover.issue_label}
+            {issueLabel}
             {dateLabel ? ` · ${dateLabel}` : ''}
           </span>
         </div>
@@ -137,9 +140,9 @@ export const EditionMosaicCover: React.FC<EditionMosaicCoverProps> = ({
               <MossaicoMonogram size={24} inverted />
               <span>Mossaico</span>
             </span>
-            {cover.cover_image.credit && (
+            {coverCredit && (
               <span>
-                {t.coverStudio.coverCreditPrefix} {cover.cover_image.credit}
+                {t.coverStudio.coverCreditPrefix} {coverCredit}
               </span>
             )}
           </div>
@@ -156,9 +159,9 @@ export const EditionMosaicCover: React.FC<EditionMosaicCoverProps> = ({
         className={`mossaico-structured-cover mossaico-cover-minimal ${className}`.trim()}
       >
         <div className="mossaico-cover-topline">
-          <span>{publication.title}</span>
+          <span>{pubTitle}</span>
           <span>
-            {cover.issue_label}
+            {issueLabel}
             {dateLabel ? ` · ${dateLabel}` : ''}
           </span>
         </div>
@@ -197,7 +200,7 @@ export const EditionMosaicCover: React.FC<EditionMosaicCoverProps> = ({
           <div className="flex items-center justify-between pt-2">
             <span className="inline-flex items-center gap-2 font-mono text-[11.5px] uppercase tracking-wider opacity-70">
               <MossaicoMonogram size={24} />
-              <span>{publication.title}</span>
+              <span>{pubTitle}</span>
             </span>
           </div>
         </div>
@@ -237,9 +240,9 @@ export const EditionMosaicCover: React.FC<EditionMosaicCoverProps> = ({
             alt={cover.cover_image.alt || cover.title}
             className="mossaico-cover-media-img"
           />
-          {cover.cover_image.credit && (
+          {coverCredit && (
             <figcaption className="mossaico-cover-media-credit">
-              {t.coverStudio.coverCreditPrefix} {cover.cover_image.credit}
+              {t.coverStudio.coverCreditPrefix} {coverCredit}
             </figcaption>
           )}
         </figure>

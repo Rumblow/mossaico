@@ -125,7 +125,7 @@ export const EditorialAuditPanel: React.FC<EditorialAuditPanelProps> = ({
   onDownloadJson,
   onPrintPdf,
 }) => {
-  const { locale, t } = useI18n();
+  const { locale, t, localizeText } = useI18n();
   const findings = runEditorialAudit(tree, locale);
   const readyCount = tree.articles.filter((a) => a.status === 'ready').length;
 
@@ -144,7 +144,7 @@ export const EditorialAuditPanel: React.FC<EditorialAuditPanelProps> = ({
             <h2 className="type-section text-mos-ink">{t.export.headline}</h2>
           </div>
           <span className="mos-meta text-mos-ink/45">
-            {t.export.themePrefix} {tree.theme.name}
+            {t.export.themePrefix} {localizeText(tree.theme.name)}
           </span>
         </div>
 

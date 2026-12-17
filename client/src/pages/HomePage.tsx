@@ -8,7 +8,11 @@ import {
   MossaicoMonogram,
   useMagneticButtons,
 } from '../components/layout/MossaicoBrand';
-import { LanguageSwitcher, useI18n } from '../i18n/I18nContext';
+import {
+  formatPublicationIssueLabel,
+  LanguageSwitcher,
+  useI18n,
+} from '../i18n/I18nContext';
 
 type TesseraTone = 'paper' | 'piedra' | 'verde' | 'ambar' | 'terracota' | 'ink';
 
@@ -67,12 +71,15 @@ const CalmMosaicCanvas: React.FC = () => {
 };
 
 export const HomePage: React.FC = () => {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const mainRef = useRef<HTMLElement | null>(null);
   useMagneticButtons(mainRef);
 
   const [sampleArticleId, setSampleArticleId] = useState<string>('art-001');
-  const [issueCaption, setIssueCaption] = useState<string>('Cuadernos Mossaico · Nº 1');
+  const [activeMasthead, setActiveMasthead] = useState<{
+    publicationTitle?: string;
+    issueNumber: number;
+  }>({ issueNumber: 1 });
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', 'light');
@@ -81,7 +88,10 @@ export const HomePage: React.FC = () => {
       .getActiveIssue()
       .then((bundle) => {
         if (!mounted) return;
-        setIssueCaption(`${bundle.publication.title} · Nº ${bundle.issue.issue_number}`);
+        setActiveMasthead({
+          publicationTitle: bundle.publication.title,
+          issueNumber: bundle.issue.issue_number,
+        });
         if (bundle.articles[0]?.id) {
           setSampleArticleId(bundle.articles[0].id);
         }
@@ -92,6 +102,12 @@ export const HomePage: React.FC = () => {
       mounted = false;
     };
   }, []);
+
+  const issueCaption = formatPublicationIssueLabel(
+    activeMasthead.publicationTitle,
+    activeMasthead.issueNumber,
+    locale
+  );
 
   const services = t.home.services;
 

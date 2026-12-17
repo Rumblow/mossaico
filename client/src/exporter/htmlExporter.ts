@@ -3,7 +3,12 @@ import {
   buildMonogramSvgMarkup,
   pickSignatureWordIndex,
 } from '../components/layout/MossaicoBrand';
-import { getStoredLocale, TRANSLATIONS } from '../i18n/I18nContext';
+import {
+  getStoredLocale,
+  Locale,
+  localizeSeedText,
+  TRANSLATIONS,
+} from '../i18n/I18nContext';
 import editorialCss from '../renderer/editorial.css?raw';
 import {
   isSafeEditorialUrl,
@@ -28,8 +33,8 @@ function escapeHtml(raw: string): string {
     .replace(/'/g, '&#39;');
 }
 
-function renderEditorialHeadlineHtml(rawTitle: string): string {
-  const trimmed = rawTitle.trim() || 'Pieza sin título';
+function renderEditorialHeadlineHtml(rawTitle: string, fallback = 'Pieza sin título'): string {
+  const trimmed = rawTitle.trim() || fallback;
   const words = trimmed.split(/\s+/);
   const sigIndex = pickSignatureWordIndex(words);
 
@@ -100,7 +105,8 @@ function renderTextOrListHtml(
   return `<${wrapTag} class="${className}">${inner}</${wrapTag}>`;
 }
 
-function serializeBlockToHtml(block: Block): string {
+function serializeBlockToHtml(block: Block, locale: Locale): string {
+  const dict = TRANSLATIONS[locale];
   switch (block.block_type) {
     case 'subheading':
       if (!block.content.trim()) return '';
@@ -138,10 +144,10 @@ function serializeBlockToHtml(block: Block): string {
       const qa = parseInterviewQaContent(block.content);
       if (!qa.question.trim() && !qa.answer.trim()) return '';
       const qHtml = qa.question.trim()
-        ? `<p class="mossaico-block-interview-q"><span class="mossaico-block-interview-tag">Pregunta</span>${renderSafeInlineMarkdownToHtml(qa.question)}</p>`
+        ? `<p class="mossaico-block-interview-q"><span class="mossaico-block-interview-tag">${escapeHtml(dict.workshop.renderer.questionTag)}</span>${renderSafeInlineMarkdownToHtml(qa.question)}</p>`
         : '';
       const aHtml = qa.answer.trim()
-        ? `<p class="mossaico-block-interview-a"><span class="mossaico-block-interview-tag">${escapeHtml(qa.speaker?.trim() || 'Respuesta')}</span>${renderTextOrListHtml(qa.answer)}</p>`
+        ? `<p class="mossaico-block-interview-a"><span class="mossaico-block-interview-tag">${escapeHtml(qa.speaker?.trim() || dict.workshop.renderer.answerTag)}</span>${renderTextOrListHtml(qa.answer)}</p>`
         : '';
       return `<div class="mossaico-block-interview">${qHtml}${aHtml}</div>`;
     }
@@ -174,7 +180,7 @@ function serializeBlockToHtml(block: Block): string {
       if (img.caption) captionParts.push(`<span>${escapeHtml(img.caption)}</span>`);
       if (img.credit) {
         captionParts.push(
-          `<span class="mossaico-block-credit">Crédito: ${escapeHtml(img.credit)}</span>`
+          `<span class="mossaico-block-credit">${escapeHtml(dict.workshop.renderer.creditPrefix)} ${escapeHtml(localizeSeedText(img.credit, locale))}</span>`
         );
       }
 
@@ -205,7 +211,7 @@ function serializeBlockToHtml(block: Block): string {
       if (gal.caption) captionParts.push(`<span>${escapeHtml(gal.caption)}</span>`);
       if (gal.credit) {
         captionParts.push(
-          `<span class="mossaico-block-credit">Crédito: ${escapeHtml(gal.credit)}</span>`
+          `<span class="mossaico-block-credit">${escapeHtml(dict.workshop.renderer.creditPrefix)} ${escapeHtml(localizeSeedText(gal.credit, locale))}</span>`
         );
       }
       const figcap =
@@ -251,9 +257,14 @@ function serializeBlockToHtml(block: Block): string {
 
 function serializeStructuredCoverToHtml(
   tree: IssueExportTree,
-  formattedDate: string
+  formattedDate: string,
+  locale: Locale
 ): string {
+  const dict = TRANSLATIONS[locale];
   const cover = resolveIssueCoverConfig(tree.issue, tree.articles);
+  const pubTitle = localizeSeedText(tree.publication.title, locale);
+  const issueLabel = localizeSeedText(cover.issue_label, locale);
+  const coverCredit = localizeSeedText(cover.cover_image.credit, locale);
   const featuredArticles = cover.featured_article_ids
     .map((id) => tree.articles.find((a) => a.id === id))
     .filter((a): a is ExportedArticleNode => Boolean(a));
@@ -266,7 +277,7 @@ function serializeStructuredCoverToHtml(
   const featuredListHtml =
     featuredArticles.length > 0
       ? `<div class="mossaico-cover-featured">
-          <p class="mossaico-cover-featured-label">DESTACADOS EN PORTADA</p>
+          <p class="mossaico-cover-featured-label">${escapeHtml(dict.coverStudio.featuredOnCover)}</p>
           <ul class="mossaico-cover-featured-list">
             ${featuredArticles
               .map(
@@ -286,11 +297,11 @@ function serializeStructuredCoverToHtml(
       ${bgHtml}
       <div class="mossaico-cover-bleed-scrim" aria-hidden="true"></div>
       <div class="mossaico-cover-bleed-layer mossaico-cover-topline">
-        <span>${escapeHtml(tree.publication.title)}</span>
-        <span>${escapeHtml(cover.issue_label)} · ${escapeHtml(formattedDate)}</span>
+        <span>${escapeHtml(pubTitle)}</span>
+        <span>${escapeHtml(issueLabel)} · ${escapeHtml(formattedDate)}</span>
       </div>
       <div class="mossaico-cover-bleed-layer" style="margin:auto 0;padding:32px 0;">
-        <h1 class="mossaico-cover-display-title">${renderEditorialHeadlineHtml(cover.title)}</h1>
+        <h1 class="mossaico-cover-display-title">${renderEditorialHeadlineHtml(cover.title, dict.workshop.untitledPiece)}</h1>
         ${subtitleHtml}
       </div>
       <div class="mossaico-cover-bleed-layer">
@@ -302,11 +313,11 @@ function serializeStructuredCoverToHtml(
   if (cover.layout === 'minimal_typographic') {
     return `<header class="mossaico-structured-cover mossaico-cover-minimal">
       <div class="mossaico-cover-topline">
-        <span>${escapeHtml(tree.publication.title)}</span>
-        <span>${escapeHtml(cover.issue_label)} · ${escapeHtml(formattedDate)}</span>
+        <span>${escapeHtml(pubTitle)}</span>
+        <span>${escapeHtml(issueLabel)} · ${escapeHtml(formattedDate)}</span>
       </div>
       <div style="margin:auto 0;padding:24px 0;">
-        <h1 class="mossaico-cover-display-title">${renderEditorialHeadlineHtml(cover.title)}</h1>
+        <h1 class="mossaico-cover-display-title">${renderEditorialHeadlineHtml(cover.title, dict.workshop.untitledPiece)}</h1>
         <div class="mossaico-cover-minimal-rule" aria-hidden="true"></div>
         ${subtitleHtml}
       </div>
@@ -318,8 +329,8 @@ function serializeStructuredCoverToHtml(
     ? `<figure class="mossaico-cover-media-frame">
         <img src="${escapeHtml(cover.cover_image.src)}" alt="${escapeHtml(cover.cover_image.alt || cover.title)}" class="mossaico-cover-media-img" />
         ${
-          cover.cover_image.credit
-            ? `<figcaption class="mossaico-cover-media-credit">Portada: ${escapeHtml(cover.cover_image.credit)}</figcaption>`
+          coverCredit
+            ? `<figcaption class="mossaico-cover-media-credit">${escapeHtml(dict.coverStudio.coverCreditPrefix)} ${escapeHtml(coverCredit)}</figcaption>`
             : ''
         }
       </figure>`
@@ -327,11 +338,11 @@ function serializeStructuredCoverToHtml(
 
   return `<header class="mossaico-structured-cover mossaico-cover-classic">
     <div class="mossaico-cover-topline">
-      <span>${escapeHtml(tree.publication.title)}</span>
-      <span>${escapeHtml(cover.issue_label)} · ${escapeHtml(formattedDate)}</span>
+      <span>${escapeHtml(pubTitle)}</span>
+      <span>${escapeHtml(issueLabel)} · ${escapeHtml(formattedDate)}</span>
     </div>
     <div>
-      <h1 class="mossaico-cover-display-title">${renderEditorialHeadlineHtml(cover.title)}</h1>
+      <h1 class="mossaico-cover-display-title">${renderEditorialHeadlineHtml(cover.title, dict.workshop.untitledPiece)}</h1>
       ${subtitleHtml}
     </div>
     ${mediaHtml}
@@ -342,12 +353,14 @@ function serializeStructuredCoverToHtml(
 function serializeArticleToHtml(
   article: ExportedArticleNode,
   index: number,
-  publicationTitle: string
+  publicationTitle: string,
+  locale: Locale
 ): string {
+  const dict = TRANSLATIONS[locale];
   const blocksHtml = article.blocks
     .slice()
     .sort((a, b) => a.sort_order - b.sort_order)
-    .map(serializeBlockToHtml)
+    .map((b) => serializeBlockToHtml(b, locale))
     .filter(Boolean)
     .join('\n          ');
 
@@ -358,7 +371,7 @@ function serializeArticleToHtml(
 
   return `<article id="article-${escapeHtml(article.id)}" class="mossaico-article">
         <header class="mossaico-article-header">
-          <p class="mossaico-article-index-label">PIEZA ${String(index + 1).padStart(2, '0')} · ${escapeHtml(publicationTitle)}</p>
+          <p class="mossaico-article-index-label">${escapeHtml(dict.export.piecePrefix)} ${String(index + 1).padStart(2, '0')} · ${escapeHtml(publicationTitle)}</p>
           <h2 class="mossaico-article-title">${escapeHtml(article.title)}</h2>
           ${thesisHtml}
         </header>
@@ -396,7 +409,8 @@ export function buildSelfContainedIssueHtml(
     }
   );
 
-  const coverHtml = serializeStructuredCoverToHtml(tree, formattedDate);
+  const localizedPubTitle = localizeSeedText(tree.publication.title, locale);
+  const coverHtml = serializeStructuredCoverToHtml(tree, formattedDate, locale);
 
   const tocItemsHtml = selectedArticles
     .map(
@@ -408,7 +422,7 @@ export function buildSelfContainedIssueHtml(
     .join('\n          ');
 
   const articlesHtml = selectedArticles
-    .map((art, idx) => serializeArticleToHtml(art, idx, tree.publication.title))
+    .map((art, idx) => serializeArticleToHtml(art, idx, localizedPubTitle, locale))
     .join('\n\n      ');
 
   return `<!DOCTYPE html>
@@ -417,7 +431,7 @@ export function buildSelfContainedIssueHtml(
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="generator" content="Mossaico Editorial Engine v${escapeHtml(tree.schema_version)}" />
-  <title>${escapeHtml(tree.publication.title)} — Nº ${tree.issue.issue_number}: ${escapeHtml(tree.issue.title)}</title>
+  <title>${escapeHtml(localizedPubTitle)} — ${escapeHtml(dict.nav.issueOrdinal)} ${tree.issue.issue_number}: ${escapeHtml(tree.issue.title)}</title>
   <style>
 ${tokensCssBlock}
 

@@ -1,6 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { LanguageSwitcher, useI18n } from '../../i18n/I18nContext';
+import {
+  formatPublicationIssueLabel,
+  LanguageSwitcher,
+  useI18n,
+} from '../../i18n/I18nContext';
 import { MossaicoMonogram, useMagneticButtons } from './MossaicoBrand';
 
 export interface AppShellProps {
@@ -16,7 +20,7 @@ export interface AppShellProps {
 const LAST_ARTICLE_STORAGE_KEY = 'mossaico_active_article_id';
 
 export const AppShell: React.FC<AppShellProps> = ({
-  publicationTitle = 'Cuadernos Mossaico',
+  publicationTitle,
   issueNumber,
   defaultArticleId,
   themeMode = 'light',
@@ -24,7 +28,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   rightActions,
   children,
 }) => {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const location = useLocation();
   const params = useParams<{ id?: string }>();
   const mainRef = useRef<HTMLElement | null>(null);
@@ -90,8 +94,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           <span className="hidden sm:inline-block opacity-30">/</span>
 
           <span className="hidden sm:inline-block text-[13.5px] opacity-70">
-            {publicationTitle}
-            {issueNumber !== undefined ? ` · Nº ${issueNumber}` : ''}
+            {formatPublicationIssueLabel(publicationTitle, issueNumber, locale)}
           </span>
 
           {syncStatus !== 'idle' && (

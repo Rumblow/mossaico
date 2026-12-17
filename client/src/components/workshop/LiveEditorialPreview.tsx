@@ -1,5 +1,8 @@
 import React, { useMemo } from 'react';
-import { useI18n } from '../../i18n/I18nContext';
+import {
+  formatPublicationIssueLabel,
+  useI18n,
+} from '../../i18n/I18nContext';
 import { BlockRenderer } from '../../renderer/blockRenderer';
 import { mapTokensToCssVariables } from '../../renderer/themeTokens';
 import { Block, Theme } from '../../types';
@@ -21,7 +24,7 @@ export const LiveEditorialPreview: React.FC<LiveEditorialPreviewProps> = ({
   blocks,
   theme,
 }) => {
-  const { t } = useI18n();
+  const { locale, t, localizeText } = useI18n();
   const cssVars = useMemo(
     () => mapTokensToCssVariables(theme) as React.CSSProperties,
     [theme]
@@ -33,7 +36,7 @@ export const LiveEditorialPreview: React.FC<LiveEditorialPreviewProps> = ({
         <h2 className="type-module text-mos-ink">
           {t.workshop.livePreviewHeading}
         </h2>
-        <span className="mos-meta text-mos-ink/45">{theme.name}</span>
+        <span className="mos-meta text-mos-ink/45">{localizeText(theme.name)}</span>
       </div>
 
       <div style={cssVars} className="mossaico-editorial-sheet flex-1">
@@ -41,7 +44,7 @@ export const LiveEditorialPreview: React.FC<LiveEditorialPreviewProps> = ({
           <article className="mossaico-article">
             <header className="mossaico-article-header">
               <p className="mossaico-article-index-label">
-                {publicationTitle} · Nº {String(issueNumber).padStart(2, '0')}
+                {formatPublicationIssueLabel(publicationTitle, issueNumber, locale, true)}
               </p>
               <h3 className="mossaico-article-title">
                 {articleTitle.trim() || t.workshop.untitledPiece}

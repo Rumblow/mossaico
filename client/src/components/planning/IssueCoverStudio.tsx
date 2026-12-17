@@ -9,6 +9,7 @@ import {
   Publication,
   Theme,
 } from '../../types';
+import { EditorialImageInput } from '../common/EditorialImageInput';
 import {
   EditionMosaicCover,
   resolveIssueCoverConfig,
@@ -36,7 +37,7 @@ export const IssueCoverStudio: React.FC<IssueCoverStudioProps> = ({
   articles,
   onSaveCover,
 }) => {
-  const { t } = useI18n();
+  const { t, localizeText } = useI18n();
   const [draft, setDraft] = useState<IssueCoverConfig>(() =>
     resolveIssueCoverConfig(issue, articles)
   );
@@ -185,17 +186,26 @@ export const IssueCoverStudio: React.FC<IssueCoverStudioProps> = ({
             <span className="mos-meta text-mos-ink/55 block">
               {t.coverStudio.coverImageHeading}
             </span>
-            <input
-              type="text"
-              value={draft.cover_image.src}
-              onChange={(e) =>
-                setDraft((p) => ({
-                  ...p,
-                  cover_image: { ...p.cover_image, src: e.target.value },
-                }))
-              }
-              placeholder={t.coverStudio.imageUrlPlaceholder}
-              className="mos-field font-mono !text-[12px]"
+            <EditorialImageInput
+              src={draft.cover_image.src}
+              urlPlaceholder={t.coverStudio.imageUrlPlaceholder}
+              onChangeSrc={(nextSrc) => {
+                const nextDraft: IssueCoverConfig = {
+                  ...draft,
+                  cover_image: { ...draft.cover_image, src: nextSrc },
+                };
+                setDraft(nextDraft);
+                // Persistir automáticamente al subir o quitar una imagen desde el dispositivo
+                if (nextSrc.startsWith('data:image/') || nextSrc === '') {
+                  setSaving(true);
+                  void onSaveCover(nextDraft)
+                    .then(() => {
+                      setSavedToast(true);
+                      window.setTimeout(() => setSavedToast(false), 2500);
+                    })
+                    .finally(() => setSaving(false));
+                }
+              }}
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <input
@@ -282,7 +292,7 @@ export const IssueCoverStudio: React.FC<IssueCoverStudioProps> = ({
           <span className="mos-meta text-mos-ink/50">
             {t.coverStudio.previewHeader}
           </span>
-          <span className="mos-meta text-mos-ink/45">{theme.name}</span>
+          <span className="mos-meta text-mos-ink/45">{localizeText(theme.name)}</span>
         </div>
 
         <EditionMosaicCover

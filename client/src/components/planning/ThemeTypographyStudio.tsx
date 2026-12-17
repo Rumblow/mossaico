@@ -33,7 +33,7 @@ export const ThemeTypographyStudio: React.FC<ThemeTypographyStudioProps> = ({
   onUpdateTypography,
   onCloneTheme,
 }) => {
-  const { t } = useI18n();
+  const { t, localizeText } = useI18n();
   const tokens = resolveThemeTokens(activeTheme);
   const currentPairing: TypographyPairingId =
     tokens.typography.pairing_id || 'expressive_display';
@@ -126,7 +126,7 @@ export const ThemeTypographyStudio: React.FC<ThemeTypographyStudioProps> = ({
                 type="text"
                 value={cloneName}
                 onChange={(e) => setCloneName(e.target.value)}
-                placeholder={`${activeTheme.name} — ${t.themeStudio.clonePlaceholderSuffix}`}
+                placeholder={`${localizeText(activeTheme.name)} — ${t.themeStudio.clonePlaceholderSuffix}`}
                 required
                 className="mos-field flex-1 !bg-mos-surface !min-h-[40px] !py-1.5"
               />
@@ -183,7 +183,7 @@ export const ThemeTypographyStudio: React.FC<ThemeTypographyStudioProps> = ({
 
                   <div>
                     <div className="font-display font-semibold text-[17px] leading-snug text-mos-ink">
-                      {th.name}
+                      {localizeText(th.name)}
                     </div>
                     <div className="mos-meta text-mos-ink/45 mt-1 !text-[10.5px]">
                       {t.themeStudio.radiusLabel}{' '}
@@ -296,7 +296,7 @@ export const ThemeTypographyStudio: React.FC<ThemeTypographyStudioProps> = ({
           <span className="mos-meta text-mos-ink/50">
             {t.themeStudio.liveSpecimen}
           </span>
-          <span className="mos-meta text-mos-ink/45">{activeTheme.name}</span>
+          <span className="mos-meta text-mos-ink/45">{localizeText(activeTheme.name)}</span>
         </div>
 
         <div style={previewCssVars} className="mossaico-editorial-sheet flex-1">

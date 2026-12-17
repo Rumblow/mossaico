@@ -24,6 +24,8 @@ export const TRANSLATIONS = {
       saved: 'Guardado',
       saveError: 'Error',
       backHomeTitle: 'Volver a la presentación de Mossaico',
+      defaultPublicationTitle: 'Cuadernos Mossaico',
+      issueOrdinal: 'Nº',
     },
     home: {
       deskPrefix: 'MESA DE EDICIÓN',
@@ -262,6 +264,17 @@ export const TRANSLATIONS = {
       emptyBlock: 'Bloque vacío',
       livePreviewHeading: 'Vista previa',
       missingImageMeta: 'Completa descripción y crédito antes de cerrar la pieza.',
+      mediaUpload: {
+        uploadFromDevice: 'Subir desde dispositivo',
+        dropHint: 'o arrastra un archivo aquí',
+        orPasteUrl: 'Pegar URL externa',
+        hideUrl: 'Ocultar URL',
+        savedFromDevice: 'Imagen guardada en la edición',
+        replace: 'Cambiar',
+        remove: 'Quitar',
+        processing: 'Procesando imagen...',
+        invalidFile: 'Selecciona un archivo de imagen válido.',
+      },
       blockLabels: {
         subheading: 'Subtítulo',
         paragraph: 'Párrafo',
@@ -365,6 +378,8 @@ export const TRANSLATIONS = {
       saved: 'Saved',
       saveError: 'Error',
       backHomeTitle: 'Return to Mossaico overview',
+      defaultPublicationTitle: 'Mossaico Notebooks',
+      issueOrdinal: 'No.',
     },
     home: {
       deskPrefix: 'EDITORIAL DESK',
@@ -603,6 +618,17 @@ export const TRANSLATIONS = {
       emptyBlock: 'Empty block',
       livePreviewHeading: 'Live preview',
       missingImageMeta: 'Complete alt description and credit before closing this piece.',
+      mediaUpload: {
+        uploadFromDevice: 'Upload from device',
+        dropHint: 'or drop a file here',
+        orPasteUrl: 'Paste external URL',
+        hideUrl: 'Hide URL',
+        savedFromDevice: 'Image saved in edition',
+        replace: 'Replace',
+        remove: 'Remove',
+        processing: 'Processing image...',
+        invalidFile: 'Please select a valid image file.',
+      },
       blockLabels: {
         subheading: 'Subheading',
         paragraph: 'Paragraph',
@@ -697,10 +723,77 @@ export const TRANSLATIONS = {
 
 export type TranslationDictionary = (typeof TRANSLATIONS)['es'] | (typeof TRANSLATIONS)['en'];
 
+const SEED_EN_MAP: Record<string, string> = {
+  'Cuadernos Mossaico': 'Mossaico Notebooks',
+  'Papel y Tinta Clásica (Normativo)': 'Classic Paper & Ink (Normative)',
+  Normativo: 'Normative',
+  'Editorial Clásica': 'Classic Editorial',
+  'Editorial Oscura de Alto Contraste': 'High-Contrast Dark Editorial',
+  'Sepia y Archivo': 'Sepia & Archive',
+  'Minimalista Contemporánea': 'Contemporary Minimalist',
+  'Gabinete Gráfico Mossaico': 'Mossaico Graphic Desk',
+  'Redacción Mossaico': 'Mossaico Editorial Desk',
+  'Taller Gráfico Mossaico': 'Mossaico Graphic Studio',
+};
+
+/**
+ * Traduce nombres de sistema/semilla por defecto (cabecera de publicación, presets de tema y rótulos ordinales)
+ * cuando el idioma activo es inglés, respetando intacto cualquier nombre personalizado por el usuario.
+ */
+export function localizeSeedText(
+  raw: string | undefined | null,
+  locale: Locale
+): string {
+  if (!raw) return '';
+  if (locale !== 'en') return raw;
+
+  const trimmed = raw.trim();
+  if (SEED_EN_MAP[trimmed]) {
+    return SEED_EN_MAP[trimmed];
+  }
+
+  // Rótulos ordinales de edición por defecto ("Año I · N.º 01", "Edición N.º 01", "Nº 1")
+  const volMatch = trimmed.match(/^Año\s+([IVXLCDM\d]+)\s*·\s*N\.?º\s*(\d+)$/i);
+  if (volMatch) {
+    return `Vol. ${volMatch[1]} · No. ${volMatch[2]}`;
+  }
+
+  const edMatch = trimmed.match(/^Edición\s+N\.?º\s*(\d+)$/i);
+  if (edMatch) {
+    return `Issue No. ${edMatch[1]}`;
+  }
+
+  const numMatch = trimmed.match(/^N\.?º\s*(\d+)$/i);
+  if (numMatch) {
+    return `No. ${numMatch[1]}`;
+  }
+
+  return raw;
+}
+
+export function formatPublicationIssueLabel(
+  publicationTitle: string | undefined | null,
+  issueNumber: number | undefined,
+  locale: Locale,
+  padZero = false
+): string {
+  const dict = TRANSLATIONS[locale];
+  const pub =
+    localizeSeedText(publicationTitle, locale) || dict.nav.defaultPublicationTitle;
+  if (issueNumber === undefined) {
+    return pub;
+  }
+  const formattedNum = padZero
+    ? String(issueNumber).padStart(2, '0')
+    : String(issueNumber);
+  return `${pub} · ${dict.nav.issueOrdinal} ${formattedNum}`;
+}
+
 interface I18nContextValue {
   locale: Locale;
   setLocale: (next: Locale) => void;
   t: (typeof TRANSLATIONS)[Locale];
+  localizeText: (raw: string | undefined | null) => string;
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null);
@@ -726,6 +819,7 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
       locale,
       setLocale,
       t: TRANSLATIONS[locale],
+      localizeText: (raw) => localizeSeedText(raw, locale),
     }),
     [locale]
   );

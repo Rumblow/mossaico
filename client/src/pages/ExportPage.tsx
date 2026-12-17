@@ -12,7 +12,7 @@ import { injectThemeTokens, mapTokensToCssVariables } from '../renderer/themeTok
 import { IssueExportTree } from '../types';
 
 export const ExportPage: React.FC = () => {
-  const { locale, t } = useI18n();
+  const { locale, t, localizeText } = useI18n();
   const [tree, setTree] = useState<IssueExportTree | null>(null);
   const [onlyReady, setOnlyReady] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -155,7 +155,7 @@ export const ExportPage: React.FC = () => {
                           <p className="mossaico-article-index-label">
                             {t.export.piecePrefix}{' '}
                             {String(index + 1).padStart(2, '0')} ·{' '}
-                            {tree.publication.title}
+                            {localizeText(tree.publication.title)}
                           </p>
                           <h2 className="mossaico-article-title">{article.title}</h2>
                           {article.thesis && article.thesis.trim() && (

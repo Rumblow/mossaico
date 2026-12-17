@@ -13,7 +13,7 @@ getDb();
 const app = express();
 
 app.use(cors());
-app.use(express.json({ limit: '5mb' }));
+app.use(express.json({ limit: '30mb' }));
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'mossaico-server', timestamp: new Date().toISOString() });

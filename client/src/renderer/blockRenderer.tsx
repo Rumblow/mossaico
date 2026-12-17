@@ -17,7 +17,7 @@ export function isSafeEditorialUrl(url: string): boolean {
   const trimmed = url.trim();
   if (!trimmed) return false;
   if (/^(https?:\/\/|mailto:|\/|#)/i.test(trimmed)) return true;
-  if (/^data:image\/(svg\+xml|png|jpeg|jpg|webp|gif);/i.test(trimmed)) return true;
+  if (/^data:image\/(svg\+xml|png|jpeg|jpg|webp|gif|avif|bmp)[;,]/i.test(trimmed)) return true;
   return false;
 }
 

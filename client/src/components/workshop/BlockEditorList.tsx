@@ -23,6 +23,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nContext';
+import { EditorialImageInput } from '../common/EditorialImageInput';
 import {
   parseDividerContent,
   parseEpigraphContent,
@@ -42,7 +43,11 @@ import {
 
 export interface BlockEditorListProps {
   blocks: Block[];
-  onLocalChangeContent: (blockId: string, nextContent: string) => void;
+  onLocalChangeContent: (
+    blockId: string,
+    nextContent: string,
+    immediate?: boolean
+  ) => void;
   onChangeBlockType: (blockId: string, nextType: BlockType) => Promise<void>;
   onMoveBlock: (blockId: string, direction: 'up' | 'down') => Promise<void>;
   onDeleteBlock: (blockId: string) => Promise<void>;
@@ -233,10 +238,15 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
   const handleImageFieldChange = (
     block: Block,
     field: keyof ImageBlockContent,
-    value: string
+    value: string,
+    immediate = false
   ) => {
     const current = parseImageBlockContent(block.content);
-    onLocalChangeContent(block.id, JSON.stringify({ ...current, [field]: value }));
+    onLocalChangeContent(
+      block.id,
+      JSON.stringify({ ...current, [field]: value }),
+      immediate
+    );
   };
 
   const handleKeyShortcuts = (
@@ -443,12 +453,17 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
         const missingAltOrCredit = !imgData.alt.trim() || !imgData.credit.trim();
         return (
           <div className="space-y-3">
-            <input
-              type="text"
-              value={imgData.src}
-              onChange={(e) => handleImageFieldChange(block, 'src', e.target.value)}
-              placeholder={bp.imageUrl}
-              className="mos-field !bg-mos-surface font-mono !text-[12px]"
+            <EditorialImageInput
+              src={imgData.src}
+              urlPlaceholder={bp.imageUrl}
+              onChangeSrc={(nextSrc) =>
+                handleImageFieldChange(
+                  block,
+                  'src',
+                  nextSrc,
+                  nextSrc.startsWith('data:image/') || nextSrc === ''
+                )
+              }
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
@@ -487,8 +502,12 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
 
       case 'gallery': {
         const gal = parseGalleryContent(block.content);
-        const updateGallery = (patch: Partial<typeof gal>) =>
-          onLocalChangeContent(block.id, JSON.stringify({ ...gal, ...patch }));
+        const updateGallery = (patch: Partial<typeof gal>, immediate = false) =>
+          onLocalChangeContent(
+            block.id,
+            JSON.stringify({ ...gal, ...patch }),
+            immediate
+          );
 
         return (
           <div className="space-y-3">
@@ -499,7 +518,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                   <button
                     key={cols}
                     type="button"
-                    onClick={() => updateGallery({ columns: cols as 2 | 3 })}
+                    onClick={() => updateGallery({ columns: cols as 2 | 3 }, true)}
                     className={`px-2.5 py-1 rounded text-[12.5px] font-medium border cursor-pointer ${
                       gal.columns === cols
                         ? 'bg-mos-ink text-mos-paper border-mos-ink'
@@ -524,45 +543,55 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
               )}
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {gal.items.map((it, idx) => (
-                <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-                  <input
-                    type="text"
-                    value={it.src}
-                    onChange={(e) => {
+                <div
+                  key={idx}
+                  className="rounded-xl border border-mos-line bg-mos-surface/70 p-2.5 space-y-2"
+                >
+                  <EditorialImageInput
+                    compact
+                    src={it.src}
+                    urlPlaceholder={`URL #${idx + 1}...`}
+                    onChangeSrc={(nextSrc) => {
                       const next = gal.items.slice();
-                      next[idx] = { ...next[idx], src: e.target.value };
-                      updateGallery({ items: next });
+                      next[idx] = { ...next[idx], src: nextSrc };
+                      updateGallery(
+                        { items: next },
+                        nextSrc.startsWith('data:image/') || nextSrc === ''
+                      );
                     }}
-                    placeholder={`URL #${idx + 1}...`}
-                    className="sm:col-span-6 mos-field !bg-mos-surface font-mono !text-[12px] !min-h-[40px] !py-1.5"
                   />
-                  <input
-                    type="text"
-                    value={it.alt}
-                    onChange={(e) => {
-                      const next = gal.items.slice();
-                      next[idx] = { ...next[idx], alt: e.target.value };
-                      updateGallery({ items: next });
-                    }}
-                    placeholder={bp.imageAlt}
-                    className="sm:col-span-5 mos-field !bg-mos-surface !min-h-[40px] !py-1.5"
-                  />
-                  {gal.items.length > 2 && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateGallery({
-                          items: gal.items.filter((_, i) => i !== idx),
-                        })
-                      }
-                      aria-label={t.planning.delete}
-                      className="sm:col-span-1 mos-icon-btn !w-8 !h-8"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  )}
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={it.alt}
+                      onChange={(e) => {
+                        const next = gal.items.slice();
+                        next[idx] = { ...next[idx], alt: e.target.value };
+                        updateGallery({ items: next });
+                      }}
+                      placeholder={bp.imageAlt}
+                      className="flex-1 mos-field !bg-mos-surface !min-h-[38px] !py-1"
+                    />
+                    {gal.items.length > 2 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateGallery(
+                            {
+                              items: gal.items.filter((_, i) => i !== idx),
+                            },
+                            true
+                          )
+                        }
+                        aria-label={t.planning.delete}
+                        className="mos-icon-btn !w-8 !h-8"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

@@ -42,6 +42,12 @@ export const ArticleWorkshopPage: React.FC = () => {
 
   const articleTimerRef = useRef<number | null>(null);
   const blockTimersRef = useRef<Record<string, number>>({});
+  const pendingArticlePayloadRef = useRef<{
+    articleId: string;
+    title: string;
+    thesis: string;
+  } | null>(null);
+  const pendingBlockPayloadsRef = useRef<Record<string, string>>({});
 
   const loadWorkshop = useCallback(async () => {
     if (!id) return;
@@ -66,21 +72,51 @@ export const ArticleWorkshopPage: React.FC = () => {
   useEffect(() => {
     loadWorkshop();
     return () => {
-      if (articleTimerRef.current) window.clearTimeout(articleTimerRef.current);
-      Object.values(blockTimersRef.current).forEach((t) => window.clearTimeout(t));
+      // Volcar inmediatamente cualquier edición o imagen pendiente si el usuario cambia de pantalla antes del debounce
+      if (articleTimerRef.current) {
+        window.clearTimeout(articleTimerRef.current);
+        articleTimerRef.current = null;
+      }
+      if (pendingArticlePayloadRef.current) {
+        const p = pendingArticlePayloadRef.current;
+        pendingArticlePayloadRef.current = null;
+        void mossaicoApi.updateArticle(p.articleId, {
+          title: p.title,
+          thesis: p.thesis,
+        });
+      }
+
+      Object.values(blockTimersRef.current).forEach((timerId) =>
+        window.clearTimeout(timerId)
+      );
+      blockTimersRef.current = {};
+
+      const pendingBlocks = pendingBlockPayloadsRef.current;
+      pendingBlockPayloadsRef.current = {};
+      Object.entries(pendingBlocks).forEach(([blkId, content]) => {
+        void mossaicoApi.updateBlock(blkId, { content });
+      });
     };
   }, [loadWorkshop]);
 
   const scheduleArticleSave = (nextTitle: string, nextThesis: string) => {
     if (!id) return;
     setSyncStatus('saving');
+    const cleanTitle = nextTitle.trim() || 'Pieza sin título';
+    pendingArticlePayloadRef.current = {
+      articleId: id,
+      title: cleanTitle,
+      thesis: nextThesis,
+    };
+
     if (articleTimerRef.current) {
       window.clearTimeout(articleTimerRef.current);
     }
     articleTimerRef.current = window.setTimeout(async () => {
+      pendingArticlePayloadRef.current = null;
       try {
         await mossaicoApi.updateArticle(id, {
-          title: nextTitle.trim() || 'Pieza sin título',
+          title: cleanTitle,
           thesis: nextThesis,
         });
         setSyncStatus('saved');
@@ -112,7 +148,11 @@ export const ArticleWorkshopPage: React.FC = () => {
     }
   };
 
-  const handleLocalChangeBlockContent = (blockId: string, nextContent: string) => {
+  const handleLocalChangeBlockContent = (
+    blockId: string,
+    nextContent: string,
+    immediate = false
+  ) => {
     setBlocks((prev) =>
       prev.map((b) => (b.id === blockId ? { ...b, content: nextContent } : b))
     );
@@ -120,16 +160,29 @@ export const ArticleWorkshopPage: React.FC = () => {
 
     if (blockTimersRef.current[blockId]) {
       window.clearTimeout(blockTimersRef.current[blockId]);
+      delete blockTimersRef.current[blockId];
     }
 
+    if (immediate) {
+      delete pendingBlockPayloadsRef.current[blockId];
+      void mossaicoApi
+        .updateBlock(blockId, { content: nextContent })
+        .then(() => setSyncStatus('saved'))
+        .catch(() => setSyncStatus('error'));
+      return;
+    }
+
+    pendingBlockPayloadsRef.current[blockId] = nextContent;
     blockTimersRef.current[blockId] = window.setTimeout(async () => {
+      delete pendingBlockPayloadsRef.current[blockId];
+      delete blockTimersRef.current[blockId];
       try {
         await mossaicoApi.updateBlock(blockId, { content: nextContent });
         setSyncStatus('saved');
       } catch {
         setSyncStatus('error');
       }
-    }, 600);
+    }, 550);
   };
 
   const handleChangeBlockType = async (blockId: string, nextType: BlockType) => {

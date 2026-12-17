@@ -24,7 +24,7 @@ export const IssueMetadataHeader: React.FC<IssueMetadataHeaderProps> = ({
   articleCounts,
   onUpdateIssue,
 }) => {
-  const { t } = useI18n();
+  const { t, localizeText } = useI18n();
   const [isEditing, setIsEditing] = useState(false);
   const [title, setTitle] = useState(issue.title);
   const [issueNumber, setIssueNumber] = useState(String(issue.issue_number));
@@ -63,7 +63,7 @@ export const IssueMetadataHeader: React.FC<IssueMetadataHeaderProps> = ({
           <>
             <div className="space-y-4 my-auto">
               <span className="mos-meta text-mos-ink/50 block">
-                {publication.title} · {t.planning.issueNumberPrefix}{' '}
+                {localizeText(publication.title)} · {t.planning.issueNumberPrefix}{' '}
                 {issue.issue_number} · {t.planning.issueStatus[issue.status]}
               </span>
 
