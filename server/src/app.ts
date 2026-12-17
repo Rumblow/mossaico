@@ -5,8 +5,9 @@ import issuesRoutes from './routes/issues.routes';
 import articlesRoutes from './routes/articles.routes';
 import blocksRoutes from './routes/blocks.routes';
 import notesRoutes from './routes/notes.routes';
+import themesRoutes from './routes/themes.routes';
 
-// Inicializa conexión SQLite, esquema y seed si la base está vacía
+// Inicializa conexión SQLite, esquema, migraciones y seed si la base está vacía
 getDb();
 
 const app = express();
@@ -14,23 +15,23 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: '5mb' }));
 
-// Health check
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'mossaico-server', timestamp: new Date().toISOString() });
 });
 
-// Rutas REST principales del dominio editorial
 app.use('/api/issues', issuesRoutes);
 app.use('/api/articles', articlesRoutes);
 app.use('/api/blocks', blocksRoutes);
 app.use('/api/notes', notesRoutes);
+app.use('/api/themes', themesRoutes);
 
-// Endpoint dedicado /api/export: árbol relacional completo de edición (o edición activa) para auditoría y exportación HTML/JSON
+// Endpoint dedicado /api/export: árbol relacional completo (con cover_json hidratado) para auditoría y exportación HTML/JSON
 app.get(['/api/export', '/api/export/issues/:id'], (req, res) => {
   const db = getDb();
-  const issueId = req.params.id || (typeof req.query.issueId === 'string' ? req.query.issueId : undefined);
+  const issueId =
+    req.params.id || (typeof req.query.issueId === 'string' ? req.query.issueId : undefined);
 
-  const issue = (
+  const rawIssue = (
     issueId
       ? db.prepare('SELECT * FROM issues WHERE id = ?').get(issueId)
       : db
@@ -48,14 +49,29 @@ app.get(['/api/export', '/api/export/issues/:id'], (req, res) => {
         title: string;
         issue_number: number;
         status: string;
+        cover_json: string | null;
         created_at: string;
       }
     | undefined;
 
-  if (!issue) {
+  if (!rawIssue) {
     res.status(404).json({ error: 'Edición no encontrada para exportación.' });
     return;
   }
+
+  let parsedCover = null;
+  if (rawIssue.cover_json) {
+    try {
+      parsedCover = JSON.parse(rawIssue.cover_json);
+    } catch {
+      parsedCover = null;
+    }
+  }
+
+  const issue = {
+    ...rawIssue,
+    cover: parsedCover,
+  };
 
   const publication = db
     .prepare('SELECT * FROM publications WHERE id = ?')
@@ -103,7 +119,7 @@ app.get(['/api/export', '/api/export/issues/:id'], (req, res) => {
 
   res.json({
     exported_at: new Date().toISOString(),
-    schema_version: '1.0.0',
+    schema_version: '1.1.0',
     publication,
     theme: {
       id: rawTheme.id,

@@ -5,12 +5,15 @@ import {
   ArticleWorkshopResponse,
   Block,
   BlockType,
-  ImageBlockContent,
   Issue,
   IssueBundleResponse,
+  IssueCoverConfig,
   IssueExportTree,
   IssueStatus,
   SourceNote,
+  Theme,
+  ThemesListResponse,
+  ThemeTokens,
 } from '../types';
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) || '/api';
@@ -73,6 +76,7 @@ export const mossaicoApi = {
     issue_number?: number;
     status?: IssueStatus;
     publication_id?: string;
+    cover?: IssueCoverConfig;
   }): Promise<IssueBundleResponse> {
     return request<IssueBundleResponse>('/issues', {
       method: 'POST',
@@ -82,12 +86,27 @@ export const mossaicoApi = {
 
   updateIssue(
     issueId: string,
-    payload: Partial<Pick<Issue, 'title' | 'issue_number' | 'status'>>
+    payload: Partial<Pick<Issue, 'title' | 'issue_number' | 'status'>> & {
+      cover?: IssueCoverConfig;
+    }
   ): Promise<IssueBundleResponse> {
     return request<IssueBundleResponse>(`/issues/${encodeURIComponent(issueId)}`, {
       method: 'PATCH',
       body: JSON.stringify(payload),
     });
+  },
+
+  updateIssueCover(
+    issueId: string,
+    cover: IssueCoverConfig
+  ): Promise<IssueBundleResponse> {
+    return request<IssueBundleResponse>(
+      `/issues/${encodeURIComponent(issueId)}/cover`,
+      {
+        method: 'PUT',
+        body: JSON.stringify(cover),
+      }
+    );
   },
 
   reorderIssueArticles(issueId: string, orderedIds: string[]): Promise<IssueBundleResponse> {
@@ -98,6 +117,50 @@ export const mossaicoApi = {
         body: JSON.stringify({ orderedIds }),
       }
     );
+  },
+
+  /* ---------------- /api/themes ---------------- */
+  listThemes(): Promise<ThemesListResponse> {
+    return request<ThemesListResponse>('/themes');
+  },
+
+  setActiveTheme(
+    themeId: string,
+    publicationId?: string
+  ): Promise<{ publication_id: string; active_theme: Theme }> {
+    return request<{ publication_id: string; active_theme: Theme }>('/themes/active', {
+      method: 'PUT',
+      body: JSON.stringify({ theme_id: themeId, publication_id: publicationId }),
+    });
+  },
+
+  updateThemeTokens(
+    themeId: string,
+    payload: {
+      name?: string;
+      typography?: Partial<ThemeTokens['typography']>;
+      spacing?: Partial<ThemeTokens['spacing']>;
+      surfaces?: Partial<ThemeTokens['surfaces']>;
+      ink?: Partial<ThemeTokens['ink']>;
+      accent?: Partial<ThemeTokens['accent']>;
+      graphic_style?: Partial<NonNullable<ThemeTokens['graphic_style']>>;
+    }
+  ): Promise<Theme> {
+    return request<Theme>(`/themes/${encodeURIComponent(themeId)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  cloneTheme(
+    sourceThemeId: string,
+    name?: string,
+    activate = true
+  ): Promise<Theme> {
+    return request<Theme>('/themes/clone', {
+      method: 'POST',
+      body: JSON.stringify({ source_theme_id: sourceThemeId, name, activate }),
+    });
   },
 
   /* ---------------- /api/articles ---------------- */
@@ -157,7 +220,7 @@ export const mossaicoApi = {
   createBlock(payload: {
     article_id: string;
     block_type: BlockType;
-    content?: string | ImageBlockContent;
+    content?: unknown;
     after_block_id?: string;
   }): Promise<Block> {
     return request<Block>('/blocks', {
@@ -170,7 +233,7 @@ export const mossaicoApi = {
     blockId: string,
     payload: {
       block_type?: BlockType;
-      content?: string | ImageBlockContent;
+      content?: unknown;
     }
   ): Promise<Block> {
     return request<Block>(`/blocks/${encodeURIComponent(blockId)}`, {

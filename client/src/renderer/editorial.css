@@ -1,25 +1,17 @@
 /* ==========================================================================
-   Mossaico — Hoja de Estilos Editorial "Normativo" v2 (client/design.md)
-   Ritmo de 8 px · Bento Grid · Jerarquía de énfasis · Sin sombras ni degradados
+   Mossaico — Hoja de Estilos Editorial Gobernada 100 % por Theme Tokens
+   Soporta: 3 composiciones de Portada, 4 temáticas visuales, 3 pares tipográficos,
+   3 escalas de lectura y 13 bloques semánticos literarios/gráficos + @media print
    ========================================================================== */
 
 :root {
-  --mos-ink: #111827;
-  --mos-paper: #FAF6EC;
-  --mos-surface: #FFFFFF;
-  --mos-line: #E6DFCC;
-  --mos-terracota: #C2562E;
-  --mos-ambar: #F0B93B;
-  --mos-verde: #2F855A;
-  --mos-piedra: #D9D2BF;
-
   --surface-bg: #FAF6EC;
   --surface-subtle: #EFE9D8;
-  --surface-callout: #E6DFCC;
+  --surface-callout: #FFFFFF;
   --surface-border: #E6DFCC;
   --ink-primary: #111827;
   --ink-secondary: #262F3F;
-  --ink-muted: #424B5A;
+  --ink-muted: #525B6B;
   --ink-inverse: #FAF6EC;
   --accent-brand: #C2562E;
   --accent-highlight: #111827;
@@ -28,12 +20,15 @@
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --type-scale-ratio: 1.25;
   --font-size-base: 16px;
-  --line-height-reading: 1.62;
-  --line-height-heading: 1.02;
+  --line-height-reading: 1.65;
+  --line-height-heading: 1.05;
   --spacing-unit: 8px;
-  --content-max-width: 720px;
+  --content-max-width: 760px;
   --block-gap: 24px;
   --page-margin: 48px;
+  --editorial-radius: 14px;
+  --editorial-divider-width: 1px;
+  --editorial-divider-style: solid;
 }
 
 .mossaico-editorial-sheet {
@@ -41,26 +36,26 @@
   color: var(--ink-primary);
   font-family: var(--font-sans);
   font-size: var(--font-size-base);
-  line-height: 24px;
+  line-height: var(--line-height-reading);
   padding: var(--page-margin);
   box-sizing: border-box;
-  border: 1px solid var(--mos-line);
-  border-radius: 16px;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--editorial-radius);
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
 }
 
 @media (max-width: 768px) {
   .mossaico-editorial-sheet {
-    padding: 24px 16px;
+    padding: 24px 18px;
   }
 }
 
 .mossaico-editorial-container {
   width: 100%;
-  max-width: 100%;
-  margin: 0;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
 }
 
-/* Firma tipográfica: una palabra clave en cursiva 500 terracota (solo en titular display N1) */
 .mossaico-signature-word {
   font-family: var(--font-serif);
   font-style: italic;
@@ -68,132 +63,210 @@
   color: var(--accent-brand);
 }
 
-/* Portada de edición (Módulo N1 de 12 x 3: retícula generativa con junta fina de 8px y tarjeta central en papel) */
-.mossaico-cover-mosaic {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-auto-rows: minmax(120px, auto);
-  gap: 8px;
-  background-color: var(--mos-surface);
-  border: 1px solid var(--mos-line);
-  border-radius: 16px;
-  padding: 24px;
+/* ==========================================================================
+   Portada Estructurada de Edición (3 composiciones cerradas: classic_vertical, bleed_image, minimal_typographic)
+   ========================================================================== */
+
+.mossaico-structured-cover {
+  border-radius: var(--editorial-radius);
+  overflow: hidden;
+  margin-bottom: calc(var(--block-gap) * 2);
+  box-sizing: border-box;
 }
 
-.mossaico-cover-tile {
-  border-radius: 8px;
-  min-height: 120px;
-}
-
-.mossaico-cover-tile-ready {
-  background-color: #2F855A;
-}
-
-.mossaico-cover-tile-draft {
-  background-color: #F0B93B;
-}
-
-.mossaico-cover-tile-idea {
-  background-color: #D9D2BF;
-}
-
-.mossaico-cover-tile-key {
-  background-color: #C2562E;
-}
-
-.mossaico-cover-tile-empty {
-  border: 2px dashed rgba(17, 24, 39, 0.3);
-  background-color: var(--mos-paper);
-}
-
-.mossaico-cover-card {
-  grid-column: 2 / 6;
-  grid-row: 1 / 3;
-  background-color: var(--mos-paper);
+/* 1. Clásica vertical */
+.mossaico-cover-classic {
+  background-color: var(--surface-bg);
   color: var(--ink-primary);
-  border: 1px solid var(--mos-ink);
-  border-radius: 16px;
-  padding: 32px;
+  border: 1px solid var(--surface-border);
+  padding: clamp(28px, 5vw, 56px);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 24px;
+  gap: 28px;
 }
 
-@media (max-width: 768px) {
-  .mossaico-cover-mosaic {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-rows: minmax(64px, auto);
-    padding: 16px;
-  }
-
-  .mossaico-cover-card {
-    grid-column: 1 / -1;
-    grid-row: auto;
-    padding: 24px;
-  }
-}
-
-.mossaico-publication-kicker {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-primary);
-  margin: 0;
-}
-
-.mossaico-issue-title {
-  font-family: var(--font-serif);
-  font-size: clamp(36px, 5vw, 64px);
-  line-height: 64px;
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  color: var(--ink-primary);
-  margin: 0;
-}
-
-@media (max-width: 768px) {
-  .mossaico-issue-title {
-    line-height: 40px;
-  }
-}
-
-.mossaico-issue-meta {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-secondary);
+.mossaico-cover-topline {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(17, 24, 39, 0.22);
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: var(--editorial-divider-width) var(--editorial-divider-style) var(--surface-border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
 }
 
-/* Sumario de la edición */
+.mossaico-cover-display-title {
+  font-family: var(--font-serif);
+  font-size: clamp(36px, 5vw, 60px);
+  line-height: var(--line-height-heading);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  margin: 0;
+  color: inherit;
+}
+
+.mossaico-cover-subtitle {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(17px, 2vw, 22px);
+  line-height: 1.4;
+  color: var(--ink-secondary);
+  margin: 12px 0 0 0;
+  max-width: 640px;
+}
+
+.mossaico-cover-media-frame {
+  margin: 0;
+}
+
+.mossaico-cover-media-img {
+  display: block;
+  width: 100%;
+  max-height: 380px;
+  object-fit: cover;
+  border-radius: var(--editorial-radius);
+  border: 1px solid var(--surface-border);
+}
+
+.mossaico-cover-media-credit {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  text-align: right;
+}
+
+.mossaico-cover-featured {
+  padding-top: 20px;
+  border-top: var(--editorial-divider-width) var(--editorial-divider-style) var(--surface-border);
+}
+
+.mossaico-cover-featured-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-brand);
+  margin: 0 0 12px 0;
+}
+
+.mossaico-cover-featured-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.mossaico-cover-featured-item {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+/* 2. Imagen a sangre con texto superpuesto */
+.mossaico-cover-bleed {
+  position: relative;
+  min-height: 520px;
+  background-color: #111827;
+  color: #FAF6EC;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(28px, 5vw, 56px);
+}
+
+.mossaico-cover-bleed-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.mossaico-cover-bleed-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(17, 24, 39, 0.45) 0%,
+    rgba(17, 24, 39, 0.72) 55%,
+    rgba(17, 24, 39, 0.92) 100%
+  );
+  z-index: 1;
+}
+
+.mossaico-cover-bleed-layer {
+  position: relative;
+  z-index: 2;
+}
+
+.mossaico-cover-bleed .mossaico-cover-topline {
+  color: rgba(250, 246, 236, 0.82);
+  border-bottom-color: rgba(250, 246, 236, 0.24);
+}
+
+.mossaico-cover-bleed .mossaico-cover-subtitle {
+  color: rgba(250, 246, 236, 0.86);
+}
+
+.mossaico-cover-bleed .mossaico-cover-featured {
+  border-top-color: rgba(250, 246, 236, 0.24);
+}
+
+.mossaico-cover-bleed .mossaico-cover-featured-label {
+  color: #F0B93B;
+}
+
+/* 3. Tipográfica minimalista */
+.mossaico-cover-minimal {
+  background-color: var(--surface-bg);
+  color: var(--ink-primary);
+  border: 1px solid var(--surface-border);
+  padding: clamp(32px, 6vw, 64px);
+  min-height: 480px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.mossaico-cover-minimal-rule {
+  width: 64px;
+  height: 3px;
+  background-color: var(--accent-brand);
+  margin: 24px 0;
+}
+
+/* ==========================================================================
+   Sumario y Cabecera de Artículo
+   ========================================================================== */
+
 .mossaico-toc {
-  background-color: var(--mos-surface);
-  border: 1px solid var(--mos-line);
-  border-radius: 16px;
-  padding: 24px;
-  margin-bottom: 48px;
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--editorial-radius);
+  padding: 24px 28px;
+  margin-bottom: calc(var(--block-gap) * 2);
 }
 
 .mossaico-toc-heading {
   font-family: var(--font-mono);
   font-size: 12px;
-  line-height: 16px;
   font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--ink-primary);
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
   margin: 0 0 16px 0;
 }
 
@@ -208,7 +281,7 @@
   align-items: baseline;
   gap: 16px;
   padding: 8px 0;
-  border-bottom: 1px solid var(--mos-line);
+  border-bottom: 1px solid var(--surface-border);
 }
 
 .mossaico-toc-item:last-child {
@@ -218,9 +291,7 @@
 .mossaico-toc-index {
   font-family: var(--font-mono);
   font-size: 12px;
-  line-height: 16px;
   font-weight: 500;
-  letter-spacing: 0.06em;
   color: var(--accent-brand);
   min-width: 24px;
 }
@@ -228,8 +299,7 @@
 .mossaico-toc-link {
   font-family: var(--font-serif);
   font-weight: 600;
-  font-size: 20px;
-  line-height: 32px;
+  font-size: calc(var(--font-size-base) * 1.15);
   color: var(--ink-primary);
   text-decoration: none;
 }
@@ -238,11 +308,10 @@
   color: var(--accent-brand);
 }
 
-/* Pieza Editorial (Titulares de sección en Fraunces 600 32px/40px para no competir con el Display N1) */
 .mossaico-article {
-  padding-bottom: 48px;
-  margin-bottom: 48px;
-  border-bottom: 1px solid var(--mos-line);
+  padding-bottom: calc(var(--block-gap) * 2);
+  margin-bottom: calc(var(--block-gap) * 2);
+  border-bottom: var(--editorial-divider-width) var(--editorial-divider-style) var(--surface-border);
 }
 
 .mossaico-article:last-of-type {
@@ -251,35 +320,33 @@
 }
 
 .mossaico-article-header {
-  margin-bottom: 32px;
+  margin-bottom: calc(var(--block-gap) * 1.35);
 }
 
 .mossaico-article-index-label {
   font-family: var(--font-mono);
   font-size: 12px;
-  line-height: 16px;
   font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
   color: var(--accent-brand);
   margin: 0 0 8px 0;
 }
 
 .mossaico-article-title {
   font-family: var(--font-serif);
-  font-size: 32px;
-  line-height: 40px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-size: calc(var(--font-size-base) * var(--type-scale-ratio) * var(--type-scale-ratio) * 1.3);
+  line-height: var(--line-height-heading);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--ink-primary);
   margin: 0 0 16px 0;
 }
 
 .mossaico-article-thesis {
   font-family: var(--font-serif);
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 500;
+  font-size: calc(var(--font-size-base) * 1.06);
+  line-height: 1.5;
   font-style: italic;
   color: var(--ink-secondary);
   border-left: 2px solid var(--accent-brand);
@@ -290,15 +357,18 @@
 .mossaico-article-body {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--block-gap);
 }
 
-/* Bloques Semánticos */
+/* ==========================================================================
+   Catálogo de 13 Bloques Semánticos Literarios y de Organización Gráfica
+   ========================================================================== */
+
 .mossaico-block-subheading {
   font-family: var(--font-serif);
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 600;
+  font-size: calc(var(--font-size-base) * var(--type-scale-ratio) * 1.15);
+  line-height: 1.2;
+  font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--ink-primary);
   margin: 8px 0 0 0;
@@ -306,16 +376,241 @@
 
 .mossaico-block-paragraph {
   font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 24px;
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-reading);
   color: var(--ink-primary);
   margin: 0;
 }
 
+/* Párrafo con letra capitular automática (dropcap_paragraph) */
+.mossaico-block-dropcap {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-reading);
+  color: var(--ink-primary);
+  margin: 0;
+}
+
+.mossaico-block-dropcap::first-letter {
+  float: left;
+  font-family: var(--font-serif);
+  font-size: 3.4em;
+  line-height: 0.84;
+  font-weight: 800;
+  color: var(--accent-brand);
+  padding-right: 12px;
+  padding-top: 4px;
+}
+
+/* Epígrafe literario (epigraph) */
+.mossaico-block-epigraph {
+  max-width: 82%;
+  margin: 0 0 8px auto;
+  text-align: right;
+  padding-right: 4px;
+}
+
+.mossaico-block-epigraph-text {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: calc(var(--font-size-base) * 0.98);
+  line-height: 1.5;
+  color: var(--ink-secondary);
+  margin: 0;
+}
+
+.mossaico-block-epigraph-attr {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  margin-top: 6px;
+}
+
+/* Entrevista pregunta/respuesta (interview_qa) */
+.mossaico-block-interview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 0;
+  border-top: 1px solid var(--surface-border);
+}
+
+.mossaico-block-interview-q {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: calc(var(--font-size-base) * 1.05);
+  line-height: 1.45;
+  color: var(--ink-primary);
+  margin: 0;
+}
+
+.mossaico-block-interview-tag {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-brand);
+  margin-right: 8px;
+}
+
+.mossaico-block-interview-a {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-reading);
+  color: var(--ink-primary);
+  margin: 0;
+}
+
+/* Nota al margen / marginalia */
+.mossaico-block-marginalia {
+  border-left: 2px solid var(--surface-border);
+  padding: 4px 0 4px 16px;
+  margin: 4px 0;
+}
+
+.mossaico-block-marginalia-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--accent-brand);
+  margin-bottom: 4px;
+}
+
+.mossaico-block-marginalia-body {
+  font-family: var(--font-sans);
+  font-size: calc(var(--font-size-base) * 0.88);
+  line-height: 1.55;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+/* Separador editorial con variantes (divider: line | ornament | space) */
+.mossaico-block-divider-line {
+  border: none;
+  border-top: var(--editorial-divider-width) var(--editorial-divider-style) var(--surface-border);
+  margin: 12px 0;
+}
+
+.mossaico-block-divider-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 0;
+  color: var(--accent-brand);
+}
+
+.mossaico-block-divider-tessera {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background-color: var(--accent-brand);
+  display: inline-block;
+}
+
+.mossaico-block-divider-space {
+  height: calc(var(--block-gap) * 1.6);
+}
+
+/* Galería de 2 o 3 columnas con pie común (gallery) */
+.mossaico-block-gallery {
+  margin: 8px 0;
+}
+
+.mossaico-block-gallery-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.mossaico-block-gallery-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mossaico-block-gallery-cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 640px) {
+  .mossaico-block-gallery-cols-2,
+  .mossaico-block-gallery-cols-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.mossaico-block-gallery-img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--editorial-radius);
+  border: 1px solid var(--surface-border);
+  background-color: var(--surface-subtle);
+}
+
+/* Ficha técnica / spec_sheet */
+.mossaico-block-spec-sheet {
+  background-color: var(--surface-callout);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--editorial-radius);
+  padding: 20px 24px;
+}
+
+.mossaico-block-spec-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--accent-brand);
+  margin: 0 0 12px 0;
+}
+
+.mossaico-block-spec-dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(130px, 34%) 1fr;
+  row-gap: 8px;
+  column-gap: 16px;
+}
+
+.mossaico-block-spec-dt {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  padding-top: 2px;
+}
+
+.mossaico-block-spec-dd {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: calc(var(--font-size-base) * 0.94);
+  color: var(--ink-primary);
+  border-bottom: 1px solid var(--surface-border);
+  padding-bottom: 6px;
+}
+
+/* Dos columnas comparativas o narrativas (two_column) */
+.mossaico-block-two-column {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+@media (max-width: 640px) {
+  .mossaico-block-two-column {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .mossaico-block-list {
   font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 24px;
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-reading);
   color: var(--ink-primary);
   margin: 0;
   padding-left: 24px;
@@ -328,23 +623,22 @@
 .mossaico-block-quote {
   margin: 8px 0;
   padding: 8px 0 8px 24px;
-  border-left: 2px solid var(--accent-brand);
+  border-left: 3px solid var(--accent-brand);
   font-family: var(--font-serif);
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 500;
+  font-size: calc(var(--font-size-base) * 1.12);
+  line-height: 1.5;
   font-style: italic;
   color: var(--ink-primary);
 }
 
 .mossaico-block-callout {
-  background-color: var(--mos-surface);
-  border: 1px solid var(--mos-line);
-  border-radius: 16px;
-  padding: 24px;
+  background-color: var(--surface-callout);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--editorial-radius);
+  padding: 20px 24px;
   font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 24px;
+  font-size: calc(var(--font-size-base) * 0.94);
+  line-height: 1.6;
   color: var(--ink-primary);
 }
 
@@ -356,30 +650,29 @@
   display: block;
   width: 100%;
   height: auto;
-  border: 1px solid var(--mos-line);
-  border-radius: 16px;
-  background-color: var(--mos-surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--editorial-radius);
+  background-color: var(--surface-subtle);
 }
 
 .mossaico-block-image-placeholder {
-  border: 2px dashed rgba(17, 24, 39, 0.3);
-  background-color: var(--mos-paper);
-  color: var(--ink-primary);
+  border: 1.5px dashed var(--surface-border);
+  background-color: var(--surface-subtle);
+  color: var(--ink-muted);
   font-family: var(--font-mono);
   font-size: 12px;
-  line-height: 16px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   text-align: center;
   padding: 32px 16px;
-  border-radius: 16px;
+  border-radius: var(--editorial-radius);
 }
 
 .mossaico-block-figcaption {
   margin-top: 8px;
   font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 24px;
+  font-size: 13.5px;
+  line-height: 1.45;
   color: var(--ink-secondary);
   display: flex;
   flex-wrap: wrap;
@@ -389,11 +682,10 @@
 
 .mossaico-block-credit {
   font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 11.5px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--ink-primary);
+  color: var(--ink-muted);
 }
 
 .mossaico-inline-link {
@@ -403,11 +695,10 @@
   text-underline-offset: 4px;
 }
 
-/* Pie de exportación normativo */
 .mossaico-colophon {
   margin-top: 48px;
   padding-top: 24px;
-  border-top: 1px solid var(--mos-line);
+  border-top: 1px solid var(--surface-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -421,7 +712,6 @@
   gap: 8px;
   font-family: var(--font-mono);
   font-size: 12px;
-  line-height: 16px;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -431,13 +721,13 @@
 .mossaico-colophon-tagline {
   font-family: var(--font-serif);
   font-style: italic;
-  font-weight: 500;
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 15px;
   color: var(--ink-secondary);
 }
 
-/* Reglas @media print limpias para PDF */
+/* ==========================================================================
+   Reglas @media print: Portada como primera página con salto automático + preservación de 2 columnas y fichas
+   ========================================================================== */
 @media print {
   @page {
     size: A4;
@@ -446,8 +736,8 @@
 
   html,
   body {
-    background: #FFFFFF !important;
-    color: #111827 !important;
+    background: var(--surface-bg) !important;
+    color: var(--ink-primary) !important;
     margin: 0 !important;
     padding: 0 !important;
     -webkit-print-color-adjust: exact;
@@ -462,11 +752,20 @@
     padding: 0 !important;
     border: none !important;
     border-radius: 0 !important;
-    background: #FFFFFF !important;
   }
 
   .mossaico-editorial-container {
     max-width: 100% !important;
+  }
+
+  .mossaico-structured-cover {
+    break-after: page;
+    page-break-after: always;
+    margin-bottom: 0 !important;
+  }
+
+  .mossaico-block-two-column {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 
   .mossaico-article {
@@ -489,8 +788,11 @@
   .mossaico-block-quote,
   .mossaico-block-callout,
   .mossaico-block-figure,
+  .mossaico-block-gallery,
+  .mossaico-block-spec-sheet,
+  .mossaico-block-interview,
+  .mossaico-block-epigraph,
   .mossaico-toc,
-  .mossaico-cover-mosaic,
   .mossaico-colophon {
     break-inside: avoid;
     page-break-inside: avoid;

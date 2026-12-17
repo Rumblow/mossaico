@@ -1,98 +1,254 @@
 import React from 'react';
-import { ArticleStatus, ExportedArticleNode, Issue, Publication } from '../../types';
+import { isSafeEditorialUrl } from '../../renderer/blockRenderer';
+import { mapTokensToCssVariables } from '../../renderer/themeTokens';
+import {
+  Article,
+  Issue,
+  IssueCoverConfig,
+  Publication,
+  Theme,
+} from '../../types';
 import { EditorialHeadline, MossaicoMonogram } from '../layout/MossaicoBrand';
 
-export type CoverTileVariant = 'ready' | 'draft' | 'idea' | 'key' | 'empty';
-
-/**
- * Construye las 10 teselas perimetrales que rodean la tarjeta central (4x2)
- * en la portada generativa de 6 columnas x 3 filas (18 celdas totales: 8 de tarjeta + 10 de mosaico).
- */
-export function computeGenerativeCoverTiles(
-  articles: ExportedArticleNode[]
-): CoverTileVariant[] {
-  const PERIMETER_SLOTS = 10;
-  const blockStates: ArticleStatus[] = [];
-
-  for (const art of articles) {
-    const count = Math.max(1, art.blocks.length);
-    for (let i = 0; i < count; i++) {
-      blockStates.push(art.status);
-    }
-  }
-
-  const tiles: CoverTileVariant[] = [];
-  for (let i = 0; i < PERIMETER_SLOTS; i++) {
-    if (i === 4) {
-      tiles.push('key');
-    } else if (i < blockStates.length) {
-      tiles.push(blockStates[i]);
-    } else if (blockStates.length > 0 && i % 2 === 0) {
-      tiles.push(blockStates[i % blockStates.length]);
-    } else {
-      tiles.push('empty');
-    }
-  }
-
-  return tiles;
+export function resolveIssueCoverConfig(
+  issue: Issue,
+  articles: Pick<Article, 'id' | 'title'>[]
+): IssueCoverConfig {
+  const raw = issue.cover;
+  return {
+    layout:
+      raw?.layout === 'bleed_image' || raw?.layout === 'minimal_typographic'
+        ? raw.layout
+        : 'classic_vertical',
+    title: raw?.title?.trim() || issue.title,
+    subtitle: raw?.subtitle ?? '',
+    issue_label:
+      raw?.issue_label?.trim() ||
+      `Edición N.º ${String(issue.issue_number).padStart(2, '0')}`,
+    cover_image: {
+      src: raw?.cover_image?.src ?? '',
+      alt: raw?.cover_image?.alt ?? '',
+      credit: raw?.cover_image?.credit ?? '',
+    },
+    featured_article_ids: Array.isArray(raw?.featured_article_ids)
+      ? raw!.featured_article_ids
+      : articles.slice(0, 2).map((a) => a.id),
+  };
 }
 
 export interface EditionMosaicCoverProps {
   publication: Publication;
   issue: Issue;
-  allArticles: ExportedArticleNode[];
-  compiledCount: number;
-  dateLabel: string;
+  articles: Pick<Article, 'id' | 'title' | 'thesis' | 'status'>[];
+  coverOverride?: IssueCoverConfig;
+  theme?: Theme;
+  dateLabel?: string;
   className?: string;
   style?: React.CSSProperties;
 }
 
 /**
- * Portada de edición (Módulo N1 de 12 x 3 en Bento Grid, Sección 7 y 9 de design.md v2):
- * Único módulo N1 de la vista Auditoría/Exportación. Contiene el único titular Display con firma en cursiva terracota.
+ * Renderiza la Portada Estructurada de Edición (`issues.cover_json`) en cualquiera
+ * de sus 3 composiciones cerradas (Clásica vertical, Imagen a sangre, Tipográfica minimalista),
+ * lista para previsualización en vivo y salto de página automático en @media print.
  */
 export const EditionMosaicCover: React.FC<EditionMosaicCoverProps> = ({
   publication,
   issue,
-  allArticles,
-  compiledCount,
+  articles,
+  coverOverride,
+  theme,
   dateLabel,
   className = '',
   style,
 }) => {
-  const tiles = computeGenerativeCoverTiles(allArticles);
+  const cover = coverOverride ?? resolveIssueCoverConfig(issue, articles);
+  const featuredArticles = cover.featured_article_ids
+    .map((id) => articles.find((a) => a.id === id))
+    .filter((a): a is NonNullable<typeof a> => Boolean(a));
 
-  return (
-    <header style={style} className={`mossaico-cover-mosaic ${className}`.trim()}>
-      <div className="mossaico-cover-card">
-        <p className="mossaico-publication-kicker">
-          {publication.title} · EDICIÓN Nº {String(issue.issue_number).padStart(2, '0')}
-        </p>
+  const hasValidImage = isSafeEditorialUrl(cover.cover_image.src);
+  const themeVars = theme
+    ? (mapTokensToCssVariables(theme) as React.CSSProperties)
+    : undefined;
 
-        <EditorialHeadline
-          as="h1"
-          text={issue.title}
-          className="mossaico-issue-title"
-        />
+  const mergedStyle: React.CSSProperties = {
+    ...themeVars,
+    ...style,
+  };
 
-        <div className="mossaico-issue-meta">
+  /* 2. Imagen a sangre con texto superpuesto */
+  if (cover.layout === 'bleed_image') {
+    return (
+      <header
+        style={mergedStyle}
+        className={`mossaico-structured-cover mossaico-cover-bleed ${className}`.trim()}
+      >
+        {hasValidImage && (
+          <img
+            src={cover.cover_image.src}
+            alt={cover.cover_image.alt || cover.title}
+            className="mossaico-cover-bleed-bg"
+          />
+        )}
+        <div className="mossaico-cover-bleed-scrim" aria-hidden="true" />
+
+        <div className="mossaico-cover-bleed-layer mossaico-cover-topline">
+          <span>{publication.title}</span>
           <span>
-            {compiledCount} {compiledCount === 1 ? 'PIEZA' : 'PIEZAS'} · {dateLabel}
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <MossaicoMonogram size={24} />
-            <span>MOSSAICO</span>
+            {cover.issue_label}
+            {dateLabel ? ` · ${dateLabel}` : ''}
           </span>
         </div>
+
+        <div className="mossaico-cover-bleed-layer space-y-6 my-auto py-10">
+          <div>
+            <EditorialHeadline
+              as="h1"
+              text={cover.title}
+              className="mossaico-cover-display-title"
+            />
+            {cover.subtitle.trim() && (
+              <p className="mossaico-cover-subtitle">{cover.subtitle.trim()}</p>
+            )}
+          </div>
+        </div>
+
+        <div className="mossaico-cover-bleed-layer space-y-4">
+          {featuredArticles.length > 0 && (
+            <div className="mossaico-cover-featured">
+              <p className="mossaico-cover-featured-label">EN ESTA EDICIÓN</p>
+              <ul className="mossaico-cover-featured-list">
+                {featuredArticles.map((art) => (
+                  <li key={art.id} className="mossaico-cover-featured-item">
+                    {art.title}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider opacity-80 pt-2">
+            <span className="inline-flex items-center gap-2">
+              <MossaicoMonogram size={24} inverted />
+              <span>Mossaico</span>
+            </span>
+            {cover.cover_image.credit && (
+              <span>Portada: {cover.cover_image.credit}</span>
+            )}
+          </div>
+        </div>
+      </header>
+    );
+  }
+
+  /* 3. Tipográfica minimalista */
+  if (cover.layout === 'minimal_typographic') {
+    return (
+      <header
+        style={mergedStyle}
+        className={`mossaico-structured-cover mossaico-cover-minimal ${className}`.trim()}
+      >
+        <div className="mossaico-cover-topline">
+          <span>{publication.title}</span>
+          <span>
+            {cover.issue_label}
+            {dateLabel ? ` · ${dateLabel}` : ''}
+          </span>
+        </div>
+
+        <div className="my-auto py-6">
+          <EditorialHeadline
+            as="h1"
+            text={cover.title}
+            className="mossaico-cover-display-title !text-[clamp(40px,5.5vw,68px)]"
+          />
+          <div className="mossaico-cover-minimal-rule" aria-hidden="true" />
+          {cover.subtitle.trim() && (
+            <p className="mossaico-cover-subtitle">{cover.subtitle.trim()}</p>
+          )}
+        </div>
+
+        <div className="space-y-6">
+          {featuredArticles.length > 0 && (
+            <div className="mossaico-cover-featured">
+              <p className="mossaico-cover-featured-label">DESTACADOS DEL NÚMERO</p>
+              <ul className="mossaico-cover-featured-list">
+                {featuredArticles.map((art, idx) => (
+                  <li key={art.id} className="mossaico-cover-featured-item">
+                    <span className="font-mono text-[12px] opacity-60 mr-2">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    {art.title}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between pt-2">
+            <span className="inline-flex items-center gap-2 font-mono text-[11.5px] uppercase tracking-wider opacity-70">
+              <MossaicoMonogram size={24} />
+              <span>{publication.title}</span>
+            </span>
+          </div>
+        </div>
+      </header>
+    );
+  }
+
+  /* 1. Clásica vertical (por defecto) */
+  return (
+    <header
+      style={mergedStyle}
+      className={`mossaico-structured-cover mossaico-cover-classic ${className}`.trim()}
+    >
+      <div className="mossaico-cover-topline">
+        <span>{publication.title}</span>
+        <span>
+          {cover.issue_label}
+          {dateLabel ? ` · ${dateLabel}` : ''}
+        </span>
       </div>
 
-      {tiles.map((variant, idx) => (
-        <div
-          key={idx}
-          aria-hidden="true"
-          className={`mossaico-cover-tile mossaico-cover-tile-${variant}`}
+      <div>
+        <EditorialHeadline
+          as="h1"
+          text={cover.title}
+          className="mossaico-cover-display-title"
         />
-      ))}
+        {cover.subtitle.trim() && (
+          <p className="mossaico-cover-subtitle">{cover.subtitle.trim()}</p>
+        )}
+      </div>
+
+      {hasValidImage && (
+        <figure className="mossaico-cover-media-frame">
+          <img
+            src={cover.cover_image.src}
+            alt={cover.cover_image.alt || cover.title}
+            className="mossaico-cover-media-img"
+          />
+          {cover.cover_image.credit && (
+            <figcaption className="mossaico-cover-media-credit">
+              Ilustración de portada: {cover.cover_image.credit}
+            </figcaption>
+          )}
+        </figure>
+      )}
+
+      {featuredArticles.length > 0 && (
+        <div className="mossaico-cover-featured">
+          <p className="mossaico-cover-featured-label">DESTACADOS EN PORTADA</p>
+          <ul className="mossaico-cover-featured-list">
+            {featuredArticles.map((art) => (
+              <li key={art.id} className="mossaico-cover-featured-item">
+                {art.title}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </header>
   );
 };

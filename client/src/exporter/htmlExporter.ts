@@ -1,10 +1,20 @@
-import { computeGenerativeCoverTiles } from '../components/export/EditionMosaicCover';
+import { resolveIssueCoverConfig } from '../components/export/EditionMosaicCover';
 import {
   buildMonogramSvgMarkup,
   pickSignatureWordIndex,
 } from '../components/layout/MossaicoBrand';
 import editorialCss from '../renderer/editorial.css?raw';
-import { parseImageBlockContent } from '../renderer/blockRenderer';
+import {
+  isSafeEditorialUrl,
+  parseDividerContent,
+  parseEpigraphContent,
+  parseGalleryContent,
+  parseImageBlockContent,
+  parseInterviewQaContent,
+  parseMarginaliaContent,
+  parseSpecSheetContent,
+  parseTwoColumnContent,
+} from '../renderer/blockRenderer';
 import { serializeTokensToCssBlock } from '../renderer/themeTokens';
 import { Block, ExportedArticleNode, IssueExportTree } from '../types';
 
@@ -15,14 +25,6 @@ function escapeHtml(raw: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-}
-
-function isSafeExportUrl(url: string): boolean {
-  const trimmed = url.trim();
-  if (!trimmed) return false;
-  if (/^(https?:\/\/|mailto:|\/|#)/i.test(trimmed)) return true;
-  if (/^data:image\/(svg\+xml|png|jpeg|jpg|webp|gif);/i.test(trimmed)) return true;
-  return false;
 }
 
 function renderEditorialHeadlineHtml(rawTitle: string): string {
@@ -39,9 +41,6 @@ function renderEditorialHeadlineHtml(rawTitle: string): string {
     .join(' ');
 }
 
-/**
- * Convierte Markdown inline ligero a HTML semántico tras escapar el 100% de entidades HTML (0% XSS).
- */
 export function renderSafeInlineMarkdownToHtml(raw: string): string {
   const tokenRegex = /(\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]]+)\]\(([^)]+)\))/g;
   let result = '';
@@ -59,7 +58,7 @@ export function renderSafeInlineMarkdownToHtml(raw: string): string {
       result += `<em>${escapeHtml(match[3])}</em>`;
     } else if (match[4] !== undefined && match[5] !== undefined) {
       const href = match[5].trim();
-      if (isSafeExportUrl(href)) {
+      if (isSafeEditorialUrl(href)) {
         result += `<a href="${escapeHtml(href)}" class="mossaico-inline-link" rel="noopener noreferrer">${escapeHtml(match[4])}</a>`;
       } else {
         result += escapeHtml(match[4]);
@@ -78,7 +77,7 @@ export function renderSafeInlineMarkdownToHtml(raw: string): string {
 
 function renderTextOrListHtml(
   raw: string,
-  wrapTag?: 'p' | 'blockquote' | 'aside',
+  wrapTag?: 'p' | 'blockquote' | 'aside' | 'div',
   className?: string
 ): string {
   const lines = raw.split('\n');
@@ -110,6 +109,22 @@ function serializeBlockToHtml(block: Block): string {
       if (!block.content.trim()) return '';
       return renderTextOrListHtml(block.content, 'p', 'mossaico-block-paragraph');
 
+    case 'dropcap_paragraph':
+      if (!block.content.trim()) return '';
+      return renderTextOrListHtml(block.content, 'p', 'mossaico-block-dropcap');
+
+    case 'epigraph': {
+      const ep = parseEpigraphContent(block.content);
+      if (!ep.text.trim()) return '';
+      const attrHtml = ep.attribution
+        ? `<div class="mossaico-block-epigraph-attr">— ${escapeHtml(ep.attribution)}</div>`
+        : '';
+      return `<div class="mossaico-block-epigraph">
+        <p class="mossaico-block-epigraph-text">«${renderSafeInlineMarkdownToHtml(ep.text.trim())}»</p>
+        ${attrHtml}
+      </div>`;
+    }
+
     case 'quote':
       if (!block.content.trim()) return '';
       return renderTextOrListHtml(block.content, 'blockquote', 'mossaico-block-quote');
@@ -118,17 +133,47 @@ function serializeBlockToHtml(block: Block): string {
       if (!block.content.trim()) return '';
       return renderTextOrListHtml(block.content, 'aside', 'mossaico-block-callout');
 
+    case 'interview_qa': {
+      const qa = parseInterviewQaContent(block.content);
+      if (!qa.question.trim() && !qa.answer.trim()) return '';
+      const qHtml = qa.question.trim()
+        ? `<p class="mossaico-block-interview-q"><span class="mossaico-block-interview-tag">Pregunta</span>${renderSafeInlineMarkdownToHtml(qa.question)}</p>`
+        : '';
+      const aHtml = qa.answer.trim()
+        ? `<p class="mossaico-block-interview-a"><span class="mossaico-block-interview-tag">${escapeHtml(qa.speaker?.trim() || 'Respuesta')}</span>${renderTextOrListHtml(qa.answer)}</p>`
+        : '';
+      return `<div class="mossaico-block-interview">${qHtml}${aHtml}</div>`;
+    }
+
+    case 'marginalia': {
+      const mg = parseMarginaliaContent(block.content);
+      if (!mg.body.trim()) return '';
+      const labelHtml = mg.label
+        ? `<span class="mossaico-block-marginalia-label">${escapeHtml(mg.label)}</span>`
+        : '';
+      return `<aside class="mossaico-block-marginalia">${labelHtml}<p class="mossaico-block-marginalia-body">${renderTextOrListHtml(mg.body)}</p></aside>`;
+    }
+
+    case 'divider': {
+      const dv = parseDividerContent(block.content);
+      if (dv.variant === 'ornament') {
+        return `<div class="mossaico-block-divider-ornament" role="separator"><span class="mossaico-block-divider-tessera"></span><span class="mossaico-block-divider-tessera"></span><span class="mossaico-block-divider-tessera"></span></div>`;
+      }
+      if (dv.variant === 'space') {
+        return `<div class="mossaico-block-divider-space" role="separator"></div>`;
+      }
+      return `<hr class="mossaico-block-divider-line" />`;
+    }
+
     case 'image': {
       const img = parseImageBlockContent(block.content);
-      if (!isSafeExportUrl(img.src)) return '';
+      if (!isSafeEditorialUrl(img.src)) return '';
 
       const captionParts: string[] = [];
-      if (img.caption) {
-        captionParts.push(`<span>${escapeHtml(img.caption)}</span>`);
-      }
+      if (img.caption) captionParts.push(`<span>${escapeHtml(img.caption)}</span>`);
       if (img.credit) {
         captionParts.push(
-          `<span class="mossaico-block-credit">CRÉDITO: ${escapeHtml(img.credit)}</span>`
+          `<span class="mossaico-block-credit">Crédito: ${escapeHtml(img.credit)}</span>`
         );
       }
 
@@ -143,9 +188,154 @@ function serializeBlockToHtml(block: Block): string {
       </figure>`;
     }
 
+    case 'gallery': {
+      const gal = parseGalleryContent(block.content);
+      const validItems = gal.items.filter((it) => isSafeEditorialUrl(it.src));
+      if (validItems.length === 0) return '';
+
+      const imgsHtml = validItems
+        .map(
+          (it, idx) =>
+            `<img src="${escapeHtml(it.src)}" alt="${escapeHtml(it.alt || `Imagen ${idx + 1}`)}" class="mossaico-block-gallery-img" />`
+        )
+        .join('');
+
+      const captionParts: string[] = [];
+      if (gal.caption) captionParts.push(`<span>${escapeHtml(gal.caption)}</span>`);
+      if (gal.credit) {
+        captionParts.push(
+          `<span class="mossaico-block-credit">Crédito: ${escapeHtml(gal.credit)}</span>`
+        );
+      }
+      const figcap =
+        captionParts.length > 0
+          ? `<figcaption class="mossaico-block-figcaption">${captionParts.join('')}</figcaption>`
+          : '';
+
+      return `<figure class="mossaico-block-gallery">
+        <div class="mossaico-block-gallery-grid mossaico-block-gallery-cols-${gal.columns}">${imgsHtml}</div>
+        ${figcap}
+      </figure>`;
+    }
+
+    case 'spec_sheet': {
+      const spec = parseSpecSheetContent(block.content);
+      const activeRows = spec.rows.filter((r) => r.label.trim() || r.value.trim());
+      if (activeRows.length === 0 && !spec.title?.trim()) return '';
+      const titleHtml = spec.title
+        ? `<h4 class="mossaico-block-spec-title">${escapeHtml(spec.title)}</h4>`
+        : '';
+      const rowsHtml = activeRows
+        .map(
+          (r) =>
+            `<dt class="mossaico-block-spec-dt">${escapeHtml(r.label)}</dt><dd class="mossaico-block-spec-dd">${renderSafeInlineMarkdownToHtml(r.value)}</dd>`
+        )
+        .join('');
+      return `<aside class="mossaico-block-spec-sheet">${titleHtml}<dl class="mossaico-block-spec-dl">${rowsHtml}</dl></aside>`;
+    }
+
+    case 'two_column': {
+      const cols = parseTwoColumnContent(block.content);
+      if (!cols.left.trim() && !cols.right.trim()) return '';
+      return `<div class="mossaico-block-two-column">
+        <div class="mossaico-block-paragraph">${renderTextOrListHtml(cols.left)}</div>
+        <div class="mossaico-block-paragraph">${renderTextOrListHtml(cols.right)}</div>
+      </div>`;
+    }
+
     default:
       return '';
   }
+}
+
+function serializeStructuredCoverToHtml(
+  tree: IssueExportTree,
+  formattedDate: string
+): string {
+  const cover = resolveIssueCoverConfig(tree.issue, tree.articles);
+  const featuredArticles = cover.featured_article_ids
+    .map((id) => tree.articles.find((a) => a.id === id))
+    .filter((a): a is ExportedArticleNode => Boolean(a));
+
+  const hasValidImage = isSafeEditorialUrl(cover.cover_image.src);
+  const subtitleHtml = cover.subtitle.trim()
+    ? `<p class="mossaico-cover-subtitle">${escapeHtml(cover.subtitle.trim())}</p>`
+    : '';
+
+  const featuredListHtml =
+    featuredArticles.length > 0
+      ? `<div class="mossaico-cover-featured">
+          <p class="mossaico-cover-featured-label">DESTACADOS EN PORTADA</p>
+          <ul class="mossaico-cover-featured-list">
+            ${featuredArticles
+              .map(
+                (art) =>
+                  `<li class="mossaico-cover-featured-item">${escapeHtml(art.title)}</li>`
+              )
+              .join('')}
+          </ul>
+        </div>`
+      : '';
+
+  if (cover.layout === 'bleed_image') {
+    const bgHtml = hasValidImage
+      ? `<img src="${escapeHtml(cover.cover_image.src)}" alt="${escapeHtml(cover.cover_image.alt || cover.title)}" class="mossaico-cover-bleed-bg" />`
+      : '';
+    return `<header class="mossaico-structured-cover mossaico-cover-bleed">
+      ${bgHtml}
+      <div class="mossaico-cover-bleed-scrim" aria-hidden="true"></div>
+      <div class="mossaico-cover-bleed-layer mossaico-cover-topline">
+        <span>${escapeHtml(tree.publication.title)}</span>
+        <span>${escapeHtml(cover.issue_label)} · ${escapeHtml(formattedDate)}</span>
+      </div>
+      <div class="mossaico-cover-bleed-layer" style="margin:auto 0;padding:32px 0;">
+        <h1 class="mossaico-cover-display-title">${renderEditorialHeadlineHtml(cover.title)}</h1>
+        ${subtitleHtml}
+      </div>
+      <div class="mossaico-cover-bleed-layer">
+        ${featuredListHtml}
+      </div>
+    </header>`;
+  }
+
+  if (cover.layout === 'minimal_typographic') {
+    return `<header class="mossaico-structured-cover mossaico-cover-minimal">
+      <div class="mossaico-cover-topline">
+        <span>${escapeHtml(tree.publication.title)}</span>
+        <span>${escapeHtml(cover.issue_label)} · ${escapeHtml(formattedDate)}</span>
+      </div>
+      <div style="margin:auto 0;padding:24px 0;">
+        <h1 class="mossaico-cover-display-title">${renderEditorialHeadlineHtml(cover.title)}</h1>
+        <div class="mossaico-cover-minimal-rule" aria-hidden="true"></div>
+        ${subtitleHtml}
+      </div>
+      <div>${featuredListHtml}</div>
+    </header>`;
+  }
+
+  const mediaHtml = hasValidImage
+    ? `<figure class="mossaico-cover-media-frame">
+        <img src="${escapeHtml(cover.cover_image.src)}" alt="${escapeHtml(cover.cover_image.alt || cover.title)}" class="mossaico-cover-media-img" />
+        ${
+          cover.cover_image.credit
+            ? `<figcaption class="mossaico-cover-media-credit">Portada: ${escapeHtml(cover.cover_image.credit)}</figcaption>`
+            : ''
+        }
+      </figure>`
+    : '';
+
+  return `<header class="mossaico-structured-cover mossaico-cover-classic">
+    <div class="mossaico-cover-topline">
+      <span>${escapeHtml(tree.publication.title)}</span>
+      <span>${escapeHtml(cover.issue_label)} · ${escapeHtml(formattedDate)}</span>
+    </div>
+    <div>
+      <h1 class="mossaico-cover-display-title">${renderEditorialHeadlineHtml(cover.title)}</h1>
+      ${subtitleHtml}
+    </div>
+    ${mediaHtml}
+    ${featuredListHtml}
+  </header>`;
 }
 
 function serializeArticleToHtml(
@@ -181,13 +371,6 @@ export interface HtmlExportOptions {
   onlyReadyArticles?: boolean;
 }
 
-/**
- * Genera un documento HTML5 100% autocontenido (sin llamadas de red ni CDNs externos)
- * bajo el sistema de diseño "Normativo" (client/design.md):
- * - Portada generativa de 6 columnas con teselas coloreadas por estado
- * - Firma tipográfica (una palabra clave en cursiva terracota)
- * - Pie de exportación con monograma SVG inline + «Compuesto con Mossaico»
- */
 export function buildSelfContainedIssueHtml(
   tree: IssueExportTree,
   options: HtmlExportOptions = { onlyReadyArticles: true }
@@ -207,12 +390,7 @@ export function buildSelfContainedIssueHtml(
     day: 'numeric',
   });
 
-  const coverTilesHtml = computeGenerativeCoverTiles(tree.articles)
-    .map(
-      (variant) =>
-        `<div aria-hidden="true" class="mossaico-cover-tile mossaico-cover-tile-${variant}"></div>`
-    )
-    .join('\n          ');
+  const coverHtml = serializeStructuredCoverToHtml(tree, formattedDate);
 
   const tocItemsHtml = selectedArticles
     .map(
@@ -232,7 +410,7 @@ export function buildSelfContainedIssueHtml(
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="generator" content="Mossaico Editorial Engine v${escapeHtml(tree.schema_version)} (Normativo)" />
+  <meta name="generator" content="Mossaico Editorial Engine v${escapeHtml(tree.schema_version)}" />
   <title>${escapeHtml(tree.publication.title)} — Nº ${tree.issue.issue_number}: ${escapeHtml(tree.issue.title)}</title>
   <style>
 ${tokensCssBlock}
@@ -255,22 +433,9 @@ body {
 </head>
 <body>
   <main class="mossaico-editorial-sheet">
-    <div class="mossaico-editorial-container">
-      <header class="mossaico-cover-mosaic">
-        <div class="mossaico-cover-card">
-          <p class="mossaico-publication-kicker">${escapeHtml(tree.publication.title)} · EDICIÓN Nº ${String(tree.issue.issue_number).padStart(2, '0')}</p>
-          <h1 class="mossaico-issue-title">${renderEditorialHeadlineHtml(tree.issue.title)}</h1>
-          <div class="mossaico-issue-meta">
-            <span>${selectedArticles.length} ${selectedArticles.length === 1 ? 'PIEZA' : 'PIEZAS'} · ${escapeHtml(formattedDate)}</span>
-            <span style="display:inline-flex;align-items:center;gap:8px;">
-              ${buildMonogramSvgMarkup(24)}
-              <span>MOSSAICO</span>
-            </span>
-          </div>
-        </div>
-        ${coverTilesHtml}
-      </header>
+    ${coverHtml}
 
+    <div class="mossaico-editorial-container">
       ${
         selectedArticles.length > 0
           ? `<nav class="mossaico-toc" aria-label="Sumario de la edición">

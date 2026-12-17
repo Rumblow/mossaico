@@ -4,6 +4,7 @@ import { getDb } from '../db/connection';
 import { moveAdjacentItem, normalizeAndReorder } from '../services/reorderService';
 import {
   BlockType,
+  getDefaultBlockPayload,
   VALID_BLOCK_TYPES,
   validateAndSerializeBlockContent,
 } from '../services/validationService';
@@ -18,7 +19,33 @@ interface BlockRow {
   sort_order: number;
 }
 
-// GET /api/blocks?articleId=... -> Lista bloques ordenados de un artículo
+const PLAIN_TEXT_BLOCK_TYPES = new Set<BlockType>([
+  'subheading',
+  'paragraph',
+  'dropcap_paragraph',
+  'quote',
+  'callout',
+]);
+
+function extractPlainTextFromStructuredBlock(blockType: BlockType, rawContent: string): string {
+  if (PLAIN_TEXT_BLOCK_TYPES.has(blockType)) {
+    return rawContent;
+  }
+  try {
+    const parsed = JSON.parse(rawContent) as Record<string, unknown>;
+    return (
+      (typeof parsed.text === 'string' && parsed.text) ||
+      (typeof parsed.body === 'string' && parsed.body) ||
+      (typeof parsed.caption === 'string' && parsed.caption) ||
+      (typeof parsed.question === 'string' && parsed.question) ||
+      (typeof parsed.left === 'string' && parsed.left) ||
+      ''
+    );
+  } catch {
+    return '';
+  }
+}
+
 router.get('/', (req, res) => {
   const db = getDb();
   const { articleId } = req.query;
@@ -35,7 +62,6 @@ router.get('/', (req, res) => {
   res.json(blocks);
 });
 
-// POST /api/blocks -> Inserta un nuevo bloque semántico (al final o en una posición específica afterBlockId)
 router.post('/', (req, res) => {
   try {
     const db = getDb();
@@ -59,11 +85,7 @@ router.post('/', (req, res) => {
       return;
     }
 
-    const defaultContent =
-      block_type === 'image'
-        ? { src: '', alt: '', caption: '', credit: '' }
-        : '';
-
+    const defaultContent = getDefaultBlockPayload(block_type);
     const serializedContent = validateAndSerializeBlockContent(
       block_type,
       content !== undefined ? content : defaultContent
@@ -105,7 +127,6 @@ router.post('/', (req, res) => {
   }
 });
 
-// PATCH /api/blocks/:id -> Actualiza contenido o cambia block_type de un bloque
 router.patch('/:id', (req, res) => {
   try {
     const db = getDb();
@@ -128,19 +149,25 @@ router.patch('/:id', (req, res) => {
       return;
     }
 
-    let rawContent = req.body.content !== undefined ? req.body.content : existing.content;
+    let rawContent: unknown = req.body.content !== undefined ? req.body.content : existing.content;
 
-    // Si cambia entre texto e imagen sin enviar nuevo content explícito, adaptar estructura limpia
+    // Adaptación limpia al mutar entre tipos de bloque de texto y tipos estructurados JSON
     if (req.body.content === undefined && nextType !== existing.block_type) {
-      if (nextType === 'image') {
-        rawContent = { src: '', alt: existing.content.slice(0, 140), caption: '', credit: '' };
-      } else if (existing.block_type === 'image') {
-        try {
-          const parsed = JSON.parse(existing.content) as { caption?: string; alt?: string };
-          rawContent = parsed.caption || parsed.alt || '';
-        } catch {
-          rawContent = '';
-        }
+      const seedText = extractPlainTextFromStructuredBlock(existing.block_type, existing.content);
+      if (PLAIN_TEXT_BLOCK_TYPES.has(nextType)) {
+        rawContent = seedText;
+      } else if (nextType === 'epigraph') {
+        rawContent = { text: seedText, attribution: '' };
+      } else if (nextType === 'marginalia') {
+        rawContent = { label: 'Nota al margen', body: seedText };
+      } else if (nextType === 'interview_qa') {
+        rawContent = { question: seedText, answer: '', speaker: '' };
+      } else if (nextType === 'two_column') {
+        rawContent = { left: seedText, right: '' };
+      } else if (nextType === 'image') {
+        rawContent = { src: '', alt: seedText.slice(0, 140), caption: '', credit: '' };
+      } else {
+        rawContent = getDefaultBlockPayload(nextType);
       }
     }
 
@@ -166,7 +193,6 @@ router.patch('/:id', (req, res) => {
   }
 });
 
-// POST /api/blocks/:id/move -> Mueve un bloque una posición arriba o abajo ('up' | 'down')
 router.post('/:id/move', (req, res) => {
   try {
     const db = getDb();
@@ -197,7 +223,6 @@ router.post('/:id/move', (req, res) => {
   }
 });
 
-// DELETE /api/blocks/:id -> Elimina bloque y compacta sort_order secuencialmente
 router.delete('/:id', (req, res) => {
   const db = getDb();
   const existing = db

@@ -1,9 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Download, FileJson, Printer } from 'lucide-react';
-import { parseImageBlockContent } from '../../renderer/blockRenderer';
+import {
+  parseGalleryContent,
+  parseImageBlockContent,
+} from '../../renderer/blockRenderer';
 import { EditorialAuditFinding, IssueExportTree } from '../../types';
 import { MagneticPillButton } from '../layout/MossaicoBrand';
+import { resolveIssueCoverConfig } from './EditionMosaicCover';
 
 export function runEditorialAudit(tree: IssueExportTree): EditorialAuditFinding[] {
   const findings: EditorialAuditFinding[] = [];
@@ -13,6 +17,18 @@ export function runEditorialAudit(tree: IssueExportTree): EditorialAuditFinding[
     findings.push({
       severity: 'error',
       message: 'No hay piezas aprobadas en estado listo.',
+    });
+  }
+
+  const cover = resolveIssueCoverConfig(tree.issue, tree.articles);
+  if (
+    cover.layout !== 'minimal_typographic' &&
+    cover.cover_image.src.trim() &&
+    (!cover.cover_image.alt.trim() || !cover.cover_image.credit.trim())
+  ) {
+    findings.push({
+      severity: 'warning',
+      message: 'La imagen de portada carece de descripción (alt) o crédito.',
     });
   }
 
@@ -35,13 +51,15 @@ export function runEditorialAudit(tree: IssueExportTree): EditorialAuditFinding[
       });
     }
 
-    const nonEmptyBlocks = article.blocks.filter((b) => b.content.trim().length > 0);
+    const nonEmptyBlocks = article.blocks.filter(
+      (b) => b.block_type === 'divider' || b.content.trim().length > 0
+    );
     if (nonEmptyBlocks.length === 0) {
       findings.push({
         severity: article.status === 'ready' ? 'error' : 'warning',
         articleId: article.id,
         articleTitle: article.title,
-        message: 'Sin bloques con texto',
+        message: 'Sin bloques con contenido',
       });
     }
 
@@ -61,6 +79,16 @@ export function runEditorialAudit(tree: IssueExportTree): EditorialAuditFinding[
             articleId: article.id,
             articleTitle: article.title,
             message: 'Imagen sin descripción o crédito',
+          });
+        }
+      } else if (block.block_type === 'gallery') {
+        const gal = parseGalleryContent(block.content);
+        if (gal.items.every((it) => !it.src.trim())) {
+          findings.push({
+            severity: 'warning',
+            articleId: article.id,
+            articleTitle: article.title,
+            message: 'Galería sin imágenes válidas',
           });
         }
       }
@@ -96,13 +124,18 @@ export const EditorialAuditPanel: React.FC<EditorialAuditPanelProps> = ({
         style={{ gridColumn: 'span 8', gridRow: 'span 2' }}
         className="no-print module module-lg gap-6"
       >
-        <div className="space-y-2">
-          <span className="mos-meta text-mos-ink/50 block">
-            AUDITORÍA · {readyCount} DE {tree.articles.length} LISTAS
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div className="space-y-1">
+            <span className="mos-meta text-mos-ink/50 block">
+              AUDITORÍA · {readyCount} DE {tree.articles.length} LISTAS
+            </span>
+            <h2 className="type-section text-mos-ink">
+              Todo lo que sale, sale listo.
+            </h2>
+          </div>
+          <span className="mos-meta text-mos-ink/45">
+            Tema: {tree.theme.name}
           </span>
-          <h2 className="type-section text-mos-ink">
-            Todo lo que sale, sale listo.
-          </h2>
         </div>
 
         <div className="divide-y divide-mos-line/70 my-auto">
@@ -110,7 +143,7 @@ export const EditorialAuditPanel: React.FC<EditorialAuditPanelProps> = ({
             <div className="py-3 flex items-center gap-3">
               <span className="state-tessera state-tessera-ready" aria-hidden="true" />
               <p className="text-[14.5px] text-mos-ink/80">
-                Todas las piezas cumplen con tesis, bloques y créditos verificados.
+                Todas las piezas y la portada cumplen con tesis, bloques y créditos verificados.
               </p>
             </div>
           ) : (

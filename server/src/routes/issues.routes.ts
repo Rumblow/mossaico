@@ -6,6 +6,7 @@ import {
   IssueStatus,
   sanitizeCleanText,
   VALID_ISSUE_STATUSES,
+  validateAndSerializeCoverJson,
 } from '../services/validationService';
 
 const router = Router();
@@ -16,6 +17,7 @@ interface IssueRow {
   title: string;
   issue_number: number;
   status: IssueStatus;
+  cover_json: string | null;
   created_at: string;
 }
 
@@ -34,10 +36,25 @@ interface ThemeRow {
   is_default: number | boolean;
 }
 
+function parseIssueRow(row: IssueRow) {
+  let cover = null;
+  if (row.cover_json) {
+    try {
+      cover = JSON.parse(row.cover_json);
+    } catch {
+      cover = null;
+    }
+  }
+  return {
+    ...row,
+    cover,
+  };
+}
+
 function hydrateIssueBundle(issueId?: string) {
   const db = getDb();
 
-  const issue = (
+  const rawIssue = (
     issueId
       ? db.prepare('SELECT * FROM issues WHERE id = ?').get(issueId)
       : db
@@ -50,9 +67,11 @@ function hydrateIssueBundle(issueId?: string) {
           .get()
   ) as IssueRow | undefined;
 
-  if (!issue) {
+  if (!rawIssue) {
     return null;
   }
+
+  const issue = parseIssueRow(rawIssue);
 
   const publication = db
     .prepare('SELECT * FROM publications WHERE id = ?')
@@ -70,6 +89,18 @@ function hydrateIssueBundle(issueId?: string) {
     is_default: Boolean(rawTheme.is_default),
   };
 
+  const allThemeRows = db
+    .prepare('SELECT * FROM themes ORDER BY is_default DESC, name ASC')
+    .all() as ThemeRow[];
+
+  const available_themes = allThemeRows.map((t) => ({
+    id: t.id,
+    name: t.name,
+    tokens_json: t.tokens_json,
+    tokens: JSON.parse(t.tokens_json),
+    is_default: Boolean(t.is_default),
+  }));
+
   const articles = db
     .prepare(
       `SELECT a.*,
@@ -85,20 +116,19 @@ function hydrateIssueBundle(issueId?: string) {
     issue,
     publication,
     theme,
+    available_themes,
     articles,
   };
 }
 
-// GET /api/issues -> Lista todas las ediciones
 router.get('/', (_req, res) => {
   const db = getDb();
-  const issues = db
-    .prepare('SELECT * FROM issues ORDER BY issue_number DESC, created_at DESC')
-    .all();
+  const issues = (
+    db.prepare('SELECT * FROM issues ORDER BY issue_number DESC, created_at DESC').all() as IssueRow[]
+  ).map(parseIssueRow);
   res.json(issues);
 });
 
-// GET /api/issues/active -> Obtiene la edición activa con publicación, tema y sumario de artículos
 router.get('/active', (_req, res) => {
   const bundle = hydrateIssueBundle();
   if (!bundle) {
@@ -108,7 +138,6 @@ router.get('/active', (_req, res) => {
   res.json(bundle);
 });
 
-// GET /api/issues/:id -> Obtiene una edición específica con publicación, tema y artículos
 router.get('/:id', (req, res) => {
   const bundle = hydrateIssueBundle(req.params.id);
   if (!bundle) {
@@ -118,13 +147,12 @@ router.get('/:id', (req, res) => {
   res.json(bundle);
 });
 
-// POST /api/issues -> Crea una nueva edición asociada a la publicación activa
 router.post('/', (req, res) => {
   try {
     const db = getDb();
-    const { title, issue_number, status = 'draft', publication_id } = req.body;
+    const { title, issue_number, status = 'draft', publication_id, cover } = req.body;
 
-    const cleanTitle = sanitizeCleanText(title, 'title');
+    const cleanTitle = sanitizeCleanText(title, 'title').trim();
     if (!VALID_ISSUE_STATUSES.includes(status)) {
       res.status(400).json({ error: `Estado de edición inválido: ${status}` });
       return;
@@ -142,13 +170,26 @@ router.post('/', (req, res) => {
     }
 
     const nextNumberRow = db
-      .prepare('SELECT COALESCE(MAX(issue_number), 0) + 1 AS next_num FROM issues WHERE publication_id = ?')
+      .prepare(
+        'SELECT COALESCE(MAX(issue_number), 0) + 1 AS next_num FROM issues WHERE publication_id = ?'
+      )
       .get(pub.id) as { next_num: number };
 
     const parsedNumber =
       typeof issue_number === 'number' && Number.isInteger(issue_number) && issue_number > 0
         ? issue_number
         : nextNumberRow.next_num;
+
+    const coverJson = validateAndSerializeCoverJson(
+      cover ?? {
+        layout: 'classic_vertical',
+        title: cleanTitle,
+        subtitle: '',
+        issue_label: `N.º ${String(parsedNumber).padStart(2, '0')}`,
+        cover_image: { src: '', alt: '', credit: '' },
+        featured_article_ids: [],
+      }
+    );
 
     const id = `issue-${crypto.randomUUID().slice(0, 8)}`;
 
@@ -160,8 +201,8 @@ router.post('/', (req, res) => {
       }
 
       db.prepare(
-        'INSERT INTO issues (id, publication_id, title, issue_number, status) VALUES (?, ?, ?, ?, ?)'
-      ).run(id, pub.id, cleanTitle.trim(), parsedNumber, status);
+        'INSERT INTO issues (id, publication_id, title, issue_number, status, cover_json) VALUES (?, ?, ?, ?, ?, ?)'
+      ).run(id, pub.id, cleanTitle, parsedNumber, status, coverJson);
     });
 
     tx();
@@ -171,7 +212,6 @@ router.post('/', (req, res) => {
   }
 });
 
-// PATCH /api/issues/:id -> Actualiza metadatos de la edición activa
 router.patch('/:id', (req, res) => {
   try {
     const db = getDb();
@@ -205,6 +245,13 @@ router.patch('/:id', (req, res) => {
       return;
     }
 
+    const nextCoverJson =
+      req.body.cover !== undefined
+        ? validateAndSerializeCoverJson(req.body.cover)
+        : req.body.cover_json !== undefined
+          ? validateAndSerializeCoverJson(req.body.cover_json)
+          : existing.cover_json;
+
     const tx = db.transaction(() => {
       if (nextStatus === 'in_progress') {
         db.prepare(
@@ -213,8 +260,8 @@ router.patch('/:id', (req, res) => {
       }
 
       db.prepare(
-        'UPDATE issues SET title = ?, issue_number = ?, status = ? WHERE id = ?'
-      ).run(nextTitle, nextNumber, nextStatus, existing.id);
+        'UPDATE issues SET title = ?, issue_number = ?, status = ?, cover_json = ? WHERE id = ?'
+      ).run(nextTitle, nextNumber, nextStatus, nextCoverJson, existing.id);
     });
 
     tx();
@@ -224,7 +271,27 @@ router.patch('/:id', (req, res) => {
   }
 });
 
-// PUT /api/issues/:id/articles/reorder -> Reordena transaccionalmente el índice de artículos
+// PUT /api/issues/:id/cover -> Actualiza exclusivamente cover_json de la edición
+router.put('/:id/cover', (req, res) => {
+  try {
+    const db = getDb();
+    const existing = db
+      .prepare('SELECT id FROM issues WHERE id = ?')
+      .get(req.params.id) as { id: string } | undefined;
+
+    if (!existing) {
+      res.status(404).json({ error: 'Edición no encontrada.' });
+      return;
+    }
+
+    const coverJson = validateAndSerializeCoverJson(req.body);
+    db.prepare('UPDATE issues SET cover_json = ? WHERE id = ?').run(coverJson, existing.id);
+    res.json(hydrateIssueBundle(existing.id));
+  } catch (err) {
+    res.status(400).json({ error: (err as Error).message });
+  }
+});
+
 router.put('/:id/articles/reorder', (req, res) => {
   try {
     const db = getDb();

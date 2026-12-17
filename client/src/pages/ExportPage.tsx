@@ -87,7 +87,7 @@ export const ExportPage: React.FC = () => {
           </div>
         ) : (
           <>
-            {/* Fila 1–2: Resumen de auditoría (8x2 N2) + Exportar (4x2 N2) */}
+            {/* Fila 1–2: Resumen de auditoría (8x2) + Exportar (4x2) */}
             <EditorialAuditPanel
               tree={tree}
               onlyReady={onlyReady}
@@ -99,26 +99,27 @@ export const ExportPage: React.FC = () => {
               onPrintPdf={() => window.print()}
             />
 
-            {/* Fila 3–5: Portada de la edición (12 x 3) · Único módulo N1 de la vista */}
+            {/* Primera página de la edición: Portada Estructurada (cover_json) con salto automático en @media print */}
             <EditionMosaicCover
               publication={tree.publication}
               issue={tree.issue}
-              allArticles={tree.articles}
-              compiledCount={visibleArticles.length}
+              articles={tree.articles}
+              theme={tree.theme}
               dateLabel={dateLabel}
-              style={{ gridColumn: 'span 12', gridRow: 'span 3' }}
+              className="!mb-0"
+              style={{ gridColumn: 'span 12' }}
             />
 
-            {/* Pliego de lectura continua (12 columnas, N2) listo para impresión nativa a PDF */}
+            {/* Pliego de lectura continua gobernado por los tokens de la temática activa */}
             <section
               style={{ gridColumn: 'span 12', ...cssVars }}
-              className="mossaico-editorial-sheet !bg-mos-surface"
+              className="mossaico-editorial-sheet"
             >
               <div className="mossaico-editorial-container">
                 {visibleArticles.length === 0 ? (
                   <div className="text-center py-8 space-y-2">
                     <span className="mos-meta block">EDICIÓN SIN PIEZAS COMPILADAS</span>
-                    <p className="text-[14px] leading-[24px] text-mos-ink/80">
+                    <p className="text-[14px] leading-[24px] opacity-80">
                       Aprueba al menos una pieza como <strong>ready</strong> en la Pauta o desactiva el filtro superior para revisar borradores.
                     </p>
                   </div>

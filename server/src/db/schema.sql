@@ -1,4 +1,4 @@
--- Esquema base Mossaico MVP (SQL estándar compatible con SQLite y PostgreSQL)
+-- Esquema base Mossaico (SQL estándar compatible con SQLite y PostgreSQL)
 
 -- Tabla: themes (Identidad visual y tokens de maquetación)
 CREATE TABLE IF NOT EXISTS themes (
@@ -17,13 +17,14 @@ CREATE TABLE IF NOT EXISTS publications (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- Tabla: issues (Edición o entrega periódica)
+-- Tabla: issues (Edición o entrega periódica con portada estructurada cover_json)
 CREATE TABLE IF NOT EXISTS issues (
     id TEXT PRIMARY KEY,
     publication_id TEXT NOT NULL REFERENCES publications(id) ON DELETE CASCADE,
     title TEXT NOT NULL,
     issue_number INTEGER NOT NULL,
     status TEXT CHECK(status IN ('draft', 'in_progress', 'published')) NOT NULL DEFAULT 'draft',
+    cover_json TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -38,11 +39,25 @@ CREATE TABLE IF NOT EXISTS articles (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- Tabla: blocks (Unidades semánticas modulares del contenido)
+-- Tabla: blocks (Catálogo ampliado de unidades semánticas literarias y de organización gráfica)
 CREATE TABLE IF NOT EXISTS blocks (
     id TEXT PRIMARY KEY,
     article_id TEXT NOT NULL REFERENCES articles(id) ON DELETE CASCADE,
-    block_type TEXT CHECK(block_type IN ('subheading', 'paragraph', 'quote', 'callout', 'image')) NOT NULL,
+    block_type TEXT CHECK(block_type IN (
+        'subheading',
+        'paragraph',
+        'quote',
+        'callout',
+        'image',
+        'epigraph',
+        'dropcap_paragraph',
+        'interview_qa',
+        'marginalia',
+        'divider',
+        'gallery',
+        'spec_sheet',
+        'two_column'
+    )) NOT NULL,
     content TEXT NOT NULL,
     sort_order INTEGER NOT NULL DEFAULT 0
 );

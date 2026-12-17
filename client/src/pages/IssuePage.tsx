@@ -1,16 +1,33 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Plus } from 'lucide-react';
+import { ArrowRight, BookImage, Layers, Palette, Plus } from 'lucide-react';
 import { mossaicoApi } from '../api/mossaicoApi';
+import { resolveIssueCoverConfig } from '../components/export/EditionMosaicCover';
 import { AppShell } from '../components/layout/AppShell';
 import { MagneticPillButton } from '../components/layout/MossaicoBrand';
 import { ArticleIndexList } from '../components/planning/ArticleIndexList';
+import { IssueCoverStudio } from '../components/planning/IssueCoverStudio';
 import { IssueMetadataHeader } from '../components/planning/IssueMetadataHeader';
-import { injectThemeTokens } from '../renderer/themeTokens';
-import { ArticleStatus, Issue, IssueBundleResponse } from '../types';
+import { ThemeTypographyStudio } from '../components/planning/ThemeTypographyStudio';
+import {
+  FONT_PAIRING_PRESETS,
+  injectThemeTokens,
+  READING_SCALE_PRESETS,
+} from '../renderer/themeTokens';
+import {
+  ArticleStatus,
+  Issue,
+  IssueBundleResponse,
+  IssueCoverConfig,
+  ReadingScaleId,
+  TypographyPairingId,
+} from '../types';
+
+type IssueTab = 'sumario' | 'portada' | 'tema';
 
 export const IssuePage: React.FC = () => {
   const [bundle, setBundle] = useState<IssueBundleResponse | null>(null);
+  const [activeTab, setActiveTab] = useState<IssueTab>('sumario');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -45,12 +62,81 @@ export const IssuePage: React.FC = () => {
     };
   }, [bundle]);
 
+  const resolvedCover = useMemo(
+    () =>
+      bundle
+        ? resolveIssueCoverConfig(bundle.issue, bundle.articles)
+        : null,
+    [bundle]
+  );
+
   const handleUpdateIssue = async (
     payload: Partial<Pick<Issue, 'title' | 'issue_number' | 'status'>>
   ) => {
     if (!bundle) return;
     const updated = await mossaicoApi.updateIssue(bundle.issue.id, payload);
     setBundle(updated);
+  };
+
+  const handleSaveCover = async (nextCover: IssueCoverConfig) => {
+    if (!bundle) return;
+    const updated = await mossaicoApi.updateIssueCover(bundle.issue.id, nextCover);
+    setBundle(updated);
+  };
+
+  const handleToggleFeaturedInCover = async (articleId: string) => {
+    if (!bundle || !resolvedCover) return;
+    const exists = resolvedCover.featured_article_ids.includes(articleId);
+    const nextIds = exists
+      ? resolvedCover.featured_article_ids.filter((id) => id !== articleId)
+      : [...resolvedCover.featured_article_ids, articleId];
+    const updated = await mossaicoApi.updateIssueCover(bundle.issue.id, {
+      ...resolvedCover,
+      featured_article_ids: nextIds,
+    });
+    setBundle(updated);
+  };
+
+  const handleSelectTheme = async (themeId: string) => {
+    if (!bundle) return;
+    await mossaicoApi.setActiveTheme(themeId, bundle.publication.id);
+    await loadActiveIssue();
+  };
+
+  const handleUpdateTypography = async (
+    themeId: string,
+    pairingId: TypographyPairingId,
+    scaleId: ReadingScaleId
+  ) => {
+    const pairing =
+      FONT_PAIRING_PRESETS.find((p) => p.id === pairingId) ||
+      FONT_PAIRING_PRESETS[2];
+    const scale =
+      READING_SCALE_PRESETS.find((s) => s.id === scaleId) ||
+      READING_SCALE_PRESETS[1];
+
+    await mossaicoApi.updateThemeTokens(themeId, {
+      typography: {
+        pairing_id: pairing.id,
+        reading_scale: scale.id,
+        font_family_serif: pairing.font_family_serif,
+        font_family_sans: pairing.font_family_sans,
+        font_family_mono: pairing.font_family_mono,
+        base_font_size: scale.base_font_size,
+        line_height_reading: scale.line_height_reading,
+        scale_ratio: scale.scale_ratio,
+      },
+      spacing: {
+        block_gap: scale.block_gap,
+      },
+    });
+
+    await loadActiveIssue();
+  };
+
+  const handleCloneTheme = async (sourceThemeId: string, customName: string) => {
+    await mossaicoApi.cloneTheme(sourceThemeId, customName, true);
+    await loadActiveIssue();
   };
 
   const handleCreateArticle = async (e: React.FormEvent) => {
@@ -195,59 +281,142 @@ export const IssuePage: React.FC = () => {
                 onUpdateIssue={handleUpdateIssue}
               />
 
-              <ArticleIndexList
-                articles={bundle.articles}
-                onChangeStatus={handleChangeArticleStatus}
-                onReorder={handleReorderArticles}
-                onDelete={handleDeleteArticle}
-                newPieceModule={newPieceModule}
-              />
-
-              {/* Barra inferior limpia de avance de edición */}
-              <footer
-                style={{ gridColumn: 'span 12', gridRow: 'span 1' }}
-                className="module gap-4"
+              {/* Sub-navegación limpia en mosaico dentro de Pauta: Sumario · Portada · Tema y Tipografía */}
+              <div
+                style={{ gridColumn: 'span 12' }}
+                className="flex flex-wrap items-center justify-between gap-4"
               >
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <span className="text-[14px] text-mos-ink/70">
-                    <strong className="font-semibold text-mos-ink">
-                      {counts.ready} de {counts.total}
-                    </strong>{' '}
-                    {counts.total === 1 ? 'pieza lista' : 'piezas listas'} para exportar
-                  </span>
+                <div className="mos-stage-mosaic" role="tablist" aria-label="Secciones de la edición">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'sumario'}
+                    onClick={() => setActiveTab('sumario')}
+                    className={`mos-stage-cell cursor-pointer ${
+                      activeTab === 'sumario'
+                        ? 'mos-stage-cell-light-active'
+                        : 'mos-stage-cell-light'
+                    }`}
+                  >
+                    <Layers className="w-3.5 h-3.5" />
+                    <span>Sumario ({bundle.articles.length})</span>
+                  </button>
 
-                  <Link to="/issue/export" className="btn-tertiary">
-                    <span>Ir a auditoría</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'portada'}
+                    onClick={() => setActiveTab('portada')}
+                    className={`mos-stage-cell cursor-pointer ${
+                      activeTab === 'portada'
+                        ? 'mos-stage-cell-light-active'
+                        : 'mos-stage-cell-light'
+                    }`}
+                  >
+                    <BookImage className="w-3.5 h-3.5" />
+                    <span>Portada</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'tema'}
+                    onClick={() => setActiveTab('tema')}
+                    className={`mos-stage-cell cursor-pointer ${
+                      activeTab === 'tema'
+                        ? 'mos-stage-cell-light-active'
+                        : 'mos-stage-cell-light'
+                    }`}
+                  >
+                    <Palette className="w-3.5 h-3.5" />
+                    <span>Tema y Tipografía</span>
+                  </button>
                 </div>
 
-                <div className="flex items-center gap-2" aria-hidden="true">
-                  {Array.from({ length: progressSlots }).map((_, idx) => {
-                    const art = bundle.articles[idx];
-                    if (!art) {
-                      return (
-                        <span
-                          key={idx}
-                          className="h-2.5 flex-1 rounded-full bg-mos-paper border border-mos-line"
-                        />
-                      );
-                    }
-                    const bgClass =
-                      art.status === 'ready'
-                        ? 'bg-mos-verde'
-                        : art.status === 'draft'
-                          ? 'bg-mos-ambar'
-                          : 'bg-mos-piedra';
-                    return (
-                      <span
-                        key={art.id}
-                        className={`h-2.5 flex-1 rounded-full ${bgClass}`}
-                      />
-                    );
-                  })}
-                </div>
-              </footer>
+                <span className="mos-meta text-mos-ink/45">
+                  Tema activo: {bundle.theme.name}
+                </span>
+              </div>
+
+              {/* Contenido según pestaña activa */}
+              {activeTab === 'sumario' && (
+                <>
+                  <ArticleIndexList
+                    articles={bundle.articles}
+                    featuredIds={resolvedCover?.featured_article_ids || []}
+                    onToggleFeatured={handleToggleFeaturedInCover}
+                    onChangeStatus={handleChangeArticleStatus}
+                    onReorder={handleReorderArticles}
+                    onDelete={handleDeleteArticle}
+                    newPieceModule={newPieceModule}
+                  />
+
+                  <footer
+                    style={{ gridColumn: 'span 12', gridRow: 'span 1' }}
+                    className="module gap-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <span className="text-[14px] text-mos-ink/70">
+                        <strong className="font-semibold text-mos-ink">
+                          {counts.ready} de {counts.total}
+                        </strong>{' '}
+                        {counts.total === 1 ? 'pieza lista' : 'piezas listas'} para exportar
+                      </span>
+
+                      <Link to="/issue/export" className="btn-tertiary">
+                        <span>Ir a auditoría</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </Link>
+                    </div>
+
+                    <div className="flex items-center gap-2" aria-hidden="true">
+                      {Array.from({ length: progressSlots }).map((_, idx) => {
+                        const art = bundle.articles[idx];
+                        if (!art) {
+                          return (
+                            <span
+                              key={idx}
+                              className="h-2.5 flex-1 rounded-full bg-mos-paper border border-mos-line"
+                            />
+                          );
+                        }
+                        const bgClass =
+                          art.status === 'ready'
+                            ? 'bg-mos-verde'
+                            : art.status === 'draft'
+                              ? 'bg-mos-ambar'
+                              : 'bg-mos-piedra';
+                        return (
+                          <span
+                            key={art.id}
+                            className={`h-2.5 flex-1 rounded-full ${bgClass}`}
+                          />
+                        );
+                      })}
+                    </div>
+                  </footer>
+                </>
+              )}
+
+              {activeTab === 'portada' && (
+                <IssueCoverStudio
+                  issue={bundle.issue}
+                  publication={bundle.publication}
+                  theme={bundle.theme}
+                  articles={bundle.articles}
+                  onSaveCover={handleSaveCover}
+                />
+              )}
+
+              {activeTab === 'tema' && (
+                <ThemeTypographyStudio
+                  activeTheme={bundle.theme}
+                  availableThemes={bundle.available_themes || [bundle.theme]}
+                  onSelectTheme={handleSelectTheme}
+                  onUpdateTypography={handleUpdateTypography}
+                  onCloneTheme={handleCloneTheme}
+                />
+              )}
             </>
           )
         )}
