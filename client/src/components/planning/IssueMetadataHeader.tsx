@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useI18n } from '../../i18n/I18nContext';
 import { Issue, IssueStatus, Publication, Theme } from '../../types';
 import { EditorialHeadline, MagneticPillButton } from '../layout/MossaicoBrand';
 
@@ -17,18 +18,13 @@ export interface IssueMetadataHeaderProps {
   ) => Promise<void>;
 }
 
-const ISSUE_STATUS_LABEL: Record<IssueStatus, string> = {
-  draft: 'Borrador',
-  in_progress: 'En curso',
-  published: 'Publicada',
-};
-
 export const IssueMetadataHeader: React.FC<IssueMetadataHeaderProps> = ({
   issue,
   publication,
   articleCounts,
   onUpdateIssue,
 }) => {
+  const { t } = useI18n();
   const [isEditing, setIsEditing] = useState(false);
   const [title, setTitle] = useState(issue.title);
   const [issueNumber, setIssueNumber] = useState(String(issue.issue_number));
@@ -59,7 +55,6 @@ export const IssueMetadataHeader: React.FC<IssueMetadataHeaderProps> = ({
 
   return (
     <>
-      {/* Módulo Principal (8x2): Titular sereno con aire amplio */}
       <section
         style={{ gridColumn: 'span 8', gridRow: 'span 2' }}
         className="module module-lg gap-8"
@@ -68,8 +63,8 @@ export const IssueMetadataHeader: React.FC<IssueMetadataHeaderProps> = ({
           <>
             <div className="space-y-4 my-auto">
               <span className="mos-meta text-mos-ink/50 block">
-                {publication.title} · Edición Nº {issue.issue_number} ·{' '}
-                {ISSUE_STATUS_LABEL[issue.status]}
+                {publication.title} · {t.planning.issueNumberPrefix}{' '}
+                {issue.issue_number} · {t.planning.issueStatus[issue.status]}
               </span>
 
               <EditorialHeadline
@@ -81,7 +76,7 @@ export const IssueMetadataHeader: React.FC<IssueMetadataHeaderProps> = ({
 
             <div className="flex flex-wrap items-center justify-between gap-4">
               <p className="text-[14.5px] leading-[24px] text-mos-ink/65">
-                Sumario activo del número.
+                {t.planning.activeSummaryCaption}
               </p>
 
               <button
@@ -89,7 +84,7 @@ export const IssueMetadataHeader: React.FC<IssueMetadataHeaderProps> = ({
                 onClick={() => setIsEditing(true)}
                 className="btn-tertiary"
               >
-                Editar edición
+                {t.planning.editIssue}
               </button>
             </div>
           </>
@@ -101,7 +96,7 @@ export const IssueMetadataHeader: React.FC<IssueMetadataHeaderProps> = ({
                   htmlFor="issue-title-field"
                   className="block text-[13px] font-medium text-mos-ink/70"
                 >
-                  Título
+                  {t.planning.fieldTitle}
                 </label>
                 <input
                   id="issue-title-field"
@@ -118,7 +113,7 @@ export const IssueMetadataHeader: React.FC<IssueMetadataHeaderProps> = ({
                   htmlFor="issue-number-field"
                   className="block text-[13px] font-medium text-mos-ink/70"
                 >
-                  Número
+                  {t.planning.fieldNumber}
                 </label>
                 <input
                   id="issue-number-field"
@@ -136,7 +131,7 @@ export const IssueMetadataHeader: React.FC<IssueMetadataHeaderProps> = ({
                   htmlFor="issue-status-field"
                   className="block text-[13px] font-medium text-mos-ink/70"
                 >
-                  Estado
+                  {t.planning.fieldStatus}
                 </label>
                 <select
                   id="issue-status-field"
@@ -144,9 +139,9 @@ export const IssueMetadataHeader: React.FC<IssueMetadataHeaderProps> = ({
                   onChange={(e) => setStatus(e.target.value as IssueStatus)}
                   className="mos-field"
                 >
-                  <option value="draft">Borrador</option>
-                  <option value="in_progress">En curso</option>
-                  <option value="published">Publicada</option>
+                  <option value="draft">{t.planning.issueStatus.draft}</option>
+                  <option value="in_progress">{t.planning.issueStatus.in_progress}</option>
+                  <option value="published">{t.planning.issueStatus.published}</option>
                 </select>
               </div>
             </div>
@@ -157,33 +152,36 @@ export const IssueMetadataHeader: React.FC<IssueMetadataHeaderProps> = ({
                 onClick={() => setIsEditing(false)}
                 className="btn-tertiary"
               >
-                Cancelar
+                {t.planning.cancel}
               </button>
               <MagneticPillButton
                 type="submit"
                 variant="secondary"
                 disabled={saving}
               >
-                {saving ? 'Guardando...' : 'Guardar'}
+                {saving ? t.planning.saving : t.planning.save}
               </MagneticPillButton>
             </div>
           </form>
         )}
       </section>
 
-      {/* Contadores serenos (4x2) */}
       <aside
         style={{ gridColumn: 'span 4', gridRow: 'span 2' }}
-        aria-label="Resumen de piezas"
+        aria-label={t.planning.summaryStatusHeading}
         className="module gap-4"
       >
-        <span className="mos-meta text-mos-ink/50">ESTADO DEL SUMARIO</span>
+        <span className="mos-meta text-mos-ink/50">
+          {t.planning.summaryStatusHeading}
+        </span>
 
         <div className="divide-y divide-mos-line/70 my-auto">
           <div className="py-3.5 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <span className="state-tessera state-tessera-idea" aria-hidden="true" />
-              <span className="text-[14px] text-mos-ink/75">Ideas</span>
+              <span className="text-[14px] text-mos-ink/75">
+                {t.planning.countIdeas}
+              </span>
             </div>
             <span className="type-counter text-mos-ink">{articleCounts.idea}</span>
           </div>
@@ -191,7 +189,9 @@ export const IssueMetadataHeader: React.FC<IssueMetadataHeaderProps> = ({
           <div className="py-3.5 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <span className="state-tessera state-tessera-draft" aria-hidden="true" />
-              <span className="text-[14px] text-mos-ink/75">En borrador</span>
+              <span className="text-[14px] text-mos-ink/75">
+                {t.planning.countDrafts}
+              </span>
             </div>
             <span className="type-counter text-mos-ink">{articleCounts.draft}</span>
           </div>
@@ -199,7 +199,9 @@ export const IssueMetadataHeader: React.FC<IssueMetadataHeaderProps> = ({
           <div className="py-3.5 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <span className="state-tessera state-tessera-ready" aria-hidden="true" />
-              <span className="text-[14px] text-mos-ink/75">Listas</span>
+              <span className="text-[14px] text-mos-ink/75">
+                {t.planning.countReady}
+              </span>
             </div>
             <span className="type-counter text-mos-ink">{articleCounts.ready}</span>
           </div>

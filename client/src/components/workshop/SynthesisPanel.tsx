@@ -9,6 +9,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { useI18n } from '../../i18n/I18nContext';
 import { SourceNote } from '../../types';
 import { MagneticPillButton } from '../layout/MossaicoBrand';
 
@@ -31,6 +32,7 @@ export const SynthesisPanel: React.FC<SynthesisPanelProps> = ({
   onDeleteNote,
   onInsertNoteAsQuote,
 }) => {
+  const { t } = useI18n();
   const [thesisCollapsed, setThesisCollapsed] = useState(false);
   const [notesSectionCollapsed, setNotesSectionCollapsed] = useState(false);
   const [showNewNoteForm, setShowNewNoteForm] = useState(false);
@@ -68,7 +70,6 @@ export const SynthesisPanel: React.FC<SynthesisPanelProps> = ({
 
   return (
     <aside className="module !justify-start gap-6 h-full">
-      {/* Apartado colapsable: Tesis */}
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <button
@@ -82,7 +83,9 @@ export const SynthesisPanel: React.FC<SynthesisPanelProps> = ({
             ) : (
               <ChevronDown className="w-4 h-4 text-mos-ink/45 group-hover:text-mos-terracota transition-colors" />
             )}
-            <span className="type-module text-mos-ink">Tesis</span>
+            <span className="type-module text-mos-ink">
+              {t.workshop.thesisHeading}
+            </span>
           </button>
 
           <button
@@ -90,7 +93,7 @@ export const SynthesisPanel: React.FC<SynthesisPanelProps> = ({
             onClick={() => setThesisCollapsed((v) => !v)}
             className="mos-meta text-mos-ink/45 hover:text-mos-terracota cursor-pointer"
           >
-            {thesisCollapsed ? 'Expandir' : 'Contraer'}
+            {thesisCollapsed ? t.workshop.expand : t.workshop.collapse}
           </button>
         </div>
 
@@ -101,27 +104,26 @@ export const SynthesisPanel: React.FC<SynthesisPanelProps> = ({
             className="w-full text-left rounded-tile border border-mos-line bg-mos-paper/60 px-3.5 py-2.5 cursor-pointer hover:border-mos-ink/30 transition-colors"
           >
             <p className="type-quote text-mos-ink/70 line-clamp-2">
-              {thesis.trim() || 'Sin tesis consignada (haz clic para redactar)...'}
+              {thesis.trim() || t.workshop.emptyThesisCollapsed}
             </p>
           </button>
         ) : (
           <>
             <label htmlFor="article-thesis-input" className="sr-only">
-              Tesis rectora de la pieza
+              {t.workshop.thesisHeading}
             </label>
             <textarea
               id="article-thesis-input"
               rows={4}
               value={thesis}
               onChange={(e) => onChangeThesis(e.target.value)}
-              placeholder="Idea central de la pieza..."
+              placeholder={t.workshop.thesisPlaceholder}
               className="mos-field type-quote resize-y"
             />
           </>
         )}
       </div>
 
-      {/* Apartado colapsable: Notas vinculadas */}
       <div className="space-y-3 pt-4 border-t border-mos-line/70">
         <div className="flex items-center justify-between gap-2">
           <button
@@ -135,7 +137,9 @@ export const SynthesisPanel: React.FC<SynthesisPanelProps> = ({
             ) : (
               <ChevronDown className="w-4 h-4 text-mos-ink/45 group-hover:text-mos-terracota transition-colors" />
             )}
-            <span className="mos-meta text-mos-ink/60">Notas ({notes.length})</span>
+            <span className="mos-meta text-mos-ink/60">
+              {t.workshop.notesHeading} ({notes.length})
+            </span>
           </button>
 
           <button
@@ -149,29 +153,28 @@ export const SynthesisPanel: React.FC<SynthesisPanelProps> = ({
             {showNewNoteForm ? (
               <>
                 <X className="w-3.5 h-3.5" />
-                <span>Cerrar</span>
+                <span>{t.workshop.close}</span>
               </>
             ) : (
               <>
                 <Plus className="w-3.5 h-3.5" />
-                <span>Nueva nota</span>
+                <span>{t.workshop.newNote}</span>
               </>
             )}
           </button>
         </div>
 
-        {/* Formulario desplegable bajo demanda para no saturar la columna */}
         {showNewNoteForm && !notesSectionCollapsed && (
           <form onSubmit={handleCreateNote} className="space-y-2.5 pt-1">
             <label htmlFor="new-source-note" className="sr-only">
-              Nueva nota de síntesis
+              {t.workshop.newNote}
             </label>
             <textarea
               id="new-source-note"
               rows={3}
               value={newNoteBody}
               onChange={(e) => setNewNoteBody(e.target.value)}
-              placeholder="Registrar apunte, fuente o cifra verificada..."
+              placeholder={t.workshop.newNotePlaceholder}
               autoFocus
               className="mos-field resize-y"
             />
@@ -182,7 +185,7 @@ export const SynthesisPanel: React.FC<SynthesisPanelProps> = ({
               className="w-full"
             >
               <Plus className="w-4 h-4" />
-              <span>Guardar nota</span>
+              <span>{t.workshop.saveNote}</span>
             </MagneticPillButton>
           </form>
         )}
@@ -191,7 +194,7 @@ export const SynthesisPanel: React.FC<SynthesisPanelProps> = ({
           <div className="space-y-2.5 pt-1">
             {notes.length === 0 ? (
               <p className="text-[13px] text-mos-ink/50 py-2">
-                Sin apuntes registrados. Usa «+ Nueva nota» cuando lo necesites.
+                {t.workshop.noNotesHint}
               </p>
             ) : (
               notes.map((note, idx) => {
@@ -229,7 +232,7 @@ export const SynthesisPanel: React.FC<SynthesisPanelProps> = ({
                       (editingId === note.id ? (
                         <div className="space-y-2">
                           <label htmlFor={`edit-note-${note.id}`} className="sr-only">
-                            Editar nota
+                            {t.workshop.editNote}
                           </label>
                           <textarea
                             id={`edit-note-${note.id}`}
@@ -242,7 +245,7 @@ export const SynthesisPanel: React.FC<SynthesisPanelProps> = ({
                             <button
                               type="button"
                               onClick={() => setEditingId(null)}
-                              aria-label="Cancelar edición"
+                              aria-label={t.workshop.close}
                               className="mos-icon-btn !w-9 !h-9"
                             >
                               <X className="w-4 h-4" />
@@ -250,7 +253,7 @@ export const SynthesisPanel: React.FC<SynthesisPanelProps> = ({
                             <button
                               type="button"
                               onClick={() => handleSaveEdit(note.id)}
-                              aria-label="Guardar nota"
+                              aria-label={t.workshop.saveNote}
                               className="mos-icon-btn !w-9 !h-9"
                             >
                               <Check className="w-4 h-4" />
@@ -269,7 +272,7 @@ export const SynthesisPanel: React.FC<SynthesisPanelProps> = ({
                               className="btn-tertiary !min-h-[32px] !text-[13px]"
                             >
                               <Quote className="w-3.5 h-3.5" />
-                              <span>Insertar cita</span>
+                              <span>{t.workshop.insertQuote}</span>
                             </button>
 
                             <div className="flex items-center gap-1">
@@ -279,8 +282,8 @@ export const SynthesisPanel: React.FC<SynthesisPanelProps> = ({
                                   setEditingId(note.id);
                                   setEditingBody(note.body);
                                 }}
-                                title="Editar nota"
-                                aria-label="Editar nota"
+                                title={t.workshop.editNote}
+                                aria-label={t.workshop.editNote}
                                 className="mos-icon-btn !w-8 !h-8"
                               >
                                 <Edit2 className="w-3.5 h-3.5" />
@@ -288,8 +291,8 @@ export const SynthesisPanel: React.FC<SynthesisPanelProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onDeleteNote(note.id)}
-                                title="Eliminar nota"
-                                aria-label="Eliminar nota"
+                                title={t.workshop.deleteNote}
+                                aria-label={t.workshop.deleteNote}
                                 className="mos-icon-btn !w-8 !h-8"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />

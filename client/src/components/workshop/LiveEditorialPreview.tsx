@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useI18n } from '../../i18n/I18nContext';
 import { BlockRenderer } from '../../renderer/blockRenderer';
 import { mapTokensToCssVariables } from '../../renderer/themeTokens';
 import { Block, Theme } from '../../types';
@@ -12,11 +13,6 @@ export interface LiveEditorialPreviewProps {
   theme: Theme;
 }
 
-/**
- * Módulo de vista previa en vivo (N2):
- * Usa titulares de sección en Fraunces 600 (32px/40px) sin repetir la palabra cursiva terracota,
- * preservando al titular de cabecera del Taller como el único Display N1 de la pantalla (Sección 2 y 4).
- */
 export const LiveEditorialPreview: React.FC<LiveEditorialPreviewProps> = ({
   publicationTitle,
   issueNumber,
@@ -25,6 +21,7 @@ export const LiveEditorialPreview: React.FC<LiveEditorialPreviewProps> = ({
   blocks,
   theme,
 }) => {
+  const { t } = useI18n();
   const cssVars = useMemo(
     () => mapTokensToCssVariables(theme) as React.CSSProperties,
     [theme]
@@ -33,7 +30,9 @@ export const LiveEditorialPreview: React.FC<LiveEditorialPreviewProps> = ({
   return (
     <section className="module !justify-start gap-6 h-full">
       <div className="flex items-baseline justify-between">
-        <h2 className="type-module text-mos-ink">Vista previa</h2>
+        <h2 className="type-module text-mos-ink">
+          {t.workshop.livePreviewHeading}
+        </h2>
         <span className="mos-meta text-mos-ink/45">{theme.name}</span>
       </div>
 
@@ -45,7 +44,7 @@ export const LiveEditorialPreview: React.FC<LiveEditorialPreviewProps> = ({
                 {publicationTitle} · Nº {String(issueNumber).padStart(2, '0')}
               </p>
               <h3 className="mossaico-article-title">
-                {articleTitle.trim() || 'Pieza sin título'}
+                {articleTitle.trim() || t.workshop.untitledPiece}
               </h3>
               {articleThesis.trim() && (
                 <p className="mossaico-article-thesis">{articleThesis.trim()}</p>

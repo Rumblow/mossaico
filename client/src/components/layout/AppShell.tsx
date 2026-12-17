@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
+import { LanguageSwitcher, useI18n } from '../../i18n/I18nContext';
 import { MossaicoMonogram, useMagneticButtons } from './MossaicoBrand';
 
 export interface AppShellProps {
@@ -23,6 +24,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   rightActions,
   children,
 }) => {
+  const { t } = useI18n();
   const location = useLocation();
   const params = useParams<{ id?: string }>();
   const mainRef = useRef<HTMLElement | null>(null);
@@ -72,12 +74,11 @@ export const AppShell: React.FC<AppShellProps> = ({
         isDark ? 'bg-mos-ink text-mos-paper' : 'bg-mos-paper text-mos-ink'
       }`}
     >
-      {/* Cabecera serena e integrada (cero línea divisoria, un solo bloque mosaico compacto para las 3 estancias) */}
       <nav aria-label="Navegación principal" className="no-print mos-top-nav">
         <div className="flex items-center gap-4">
           <Link
             to="/"
-            title="Volver a la presentación de Mossaico"
+            title={t.nav.backHomeTitle}
             className="inline-flex items-center gap-3"
           >
             <MossaicoMonogram size={30} inverted={isDark} />
@@ -109,17 +110,16 @@ export const AppShell: React.FC<AppShellProps> = ({
               />
               <span>
                 {syncStatus === 'saving'
-                  ? 'Guardando'
+                  ? t.nav.saving
                   : syncStatus === 'saved'
-                    ? 'Guardado'
-                    : 'Error'}
+                    ? t.nav.saved
+                    : t.nav.saveError}
               </span>
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-4">
-          {/* Mosaico compacto de 3 teselas para las estancias */}
+        <div className="flex flex-wrap items-center gap-3">
           <div className="mos-stage-mosaic" role="menubar">
             <Link
               to="/issue"
@@ -132,7 +132,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 }`}
                 aria-hidden="true"
               />
-              <span>Pauta</span>
+              <span>{t.nav.planning}</span>
             </Link>
 
             {targetWorkshopId ? (
@@ -147,12 +147,12 @@ export const AppShell: React.FC<AppShellProps> = ({
                   }`}
                   aria-hidden="true"
                 />
-                <span>Taller</span>
+                <span>{t.nav.workshop}</span>
               </Link>
             ) : (
               <span className="mos-stage-cell opacity-40 cursor-default">
                 <span className="w-2 h-2 rounded-[2px] bg-mos-piedra" aria-hidden="true" />
-                <span>Taller</span>
+                <span>{t.nav.workshop}</span>
               </span>
             )}
 
@@ -167,9 +167,11 @@ export const AppShell: React.FC<AppShellProps> = ({
                 }`}
                 aria-hidden="true"
               />
-              <span>Auditoría</span>
+              <span>{t.nav.audit}</span>
             </Link>
           </div>
+
+          <LanguageSwitcher isDark={isDark} />
 
           {rightActions}
         </div>

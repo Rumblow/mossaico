@@ -10,6 +10,7 @@ import {
 import { BlockEditorList } from '../components/workshop/BlockEditorList';
 import { LiveEditorialPreview } from '../components/workshop/LiveEditorialPreview';
 import { SynthesisPanel } from '../components/workshop/SynthesisPanel';
+import { useI18n } from '../i18n/I18nContext';
 import { injectThemeTokens } from '../renderer/themeTokens';
 import {
   ArticleStatus,
@@ -26,6 +27,7 @@ const STATE_TESSERA_CLASS: Record<ArticleStatus, string> = {
 };
 
 export const ArticleWorkshopPage: React.FC = () => {
+  const { t } = useI18n();
   const { id } = useParams<{ id: string }>();
   const [workshop, setWorkshop] = useState<ArticleWorkshopResponse | null>(null);
   const [title, setTitle] = useState('');
@@ -228,7 +230,7 @@ export const ArticleWorkshopPage: React.FC = () => {
             style={{ gridColumn: 'span 12' }}
             className="module-empty p-12 items-center justify-center text-center"
           >
-            <p className="mos-meta text-mos-ink/50">Abriendo taller...</p>
+            <p className="mos-meta text-mos-ink/50">{t.workshop.loading}</p>
           </div>
         ) : error || !workshop ? (
           <div
@@ -236,11 +238,10 @@ export const ArticleWorkshopPage: React.FC = () => {
             className="module flex-row items-center gap-4"
           >
             <span className="state-tessera state-tessera-draft" aria-hidden="true" />
-            <p className="text-[14px]">{error || 'Pieza no disponible.'}</p>
+            <p className="text-[14px]">{error || t.workshop.unavailable}</p>
           </div>
         ) : (
           <>
-            {/* Cabecera limpia en una sola franja con edición directa del título (sin duplicar titular + input) */}
             <header
               style={{ gridColumn: 'span 12' }}
               className="module !py-5 !px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
@@ -248,20 +249,20 @@ export const ArticleWorkshopPage: React.FC = () => {
               <div className="flex items-center gap-4 flex-1 min-w-0">
                 <Link to="/issue" className="btn-tertiary shrink-0">
                   <ArrowLeft className="w-4 h-4" />
-                  <span>Pauta</span>
+                  <span>{t.workshop.backToPlanning}</span>
                 </Link>
 
                 <span className="text-mos-line select-none">|</span>
 
                 <label htmlFor="workshop-title-input" className="sr-only">
-                  Título de la pieza
+                  {t.workshop.titlePlaceholder}
                 </label>
                 <input
                   id="workshop-title-input"
                   type="text"
                   value={title}
                   onChange={(e) => handleTitleChange(e.target.value)}
-                  placeholder="Título de la pieza..."
+                  placeholder={t.workshop.titlePlaceholder}
                   className="w-full bg-transparent font-display font-semibold text-[clamp(20px,2.2vw,28px)] leading-tight text-mos-ink focus:outline-none"
                 />
               </div>
@@ -273,7 +274,7 @@ export const ArticleWorkshopPage: React.FC = () => {
                     aria-hidden="true"
                   />
                   <label htmlFor="workshop-status-select" className="sr-only">
-                    Estado
+                    {t.planning.fieldStatus}
                   </label>
                   <select
                     id="workshop-status-select"
@@ -283,9 +284,9 @@ export const ArticleWorkshopPage: React.FC = () => {
                     }
                     className="bg-transparent text-[13.5px] font-medium text-mos-ink cursor-pointer focus:outline-none"
                   >
-                    <option value="idea">Idea</option>
-                    <option value="draft">Borrador</option>
-                    <option value="ready">Listo</option>
+                    <option value="idea">{t.planning.articleStatus.idea}</option>
+                    <option value="draft">{t.planning.articleStatus.draft}</option>
+                    <option value="ready">{t.planning.articleStatus.ready}</option>
                   </select>
                 </div>
 
@@ -296,11 +297,11 @@ export const ArticleWorkshopPage: React.FC = () => {
                     onClick={() => handleStatusChange('ready')}
                   >
                     <Check className="w-4 h-4" />
-                    <span>Aprobar como listo</span>
+                    <span>{t.workshop.approveReady}</span>
                   </MagneticPillButton>
                 ) : (
                   <MagneticPillLink to="/issue/export" variant="primary">
-                    <span>Auditoría</span>
+                    <span>{t.workshop.goToAudit}</span>
                     <ArrowRight className="w-4 h-4" />
                   </MagneticPillLink>
                 )}

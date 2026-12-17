@@ -22,6 +22,7 @@ import {
   StickyNote,
   Trash2,
 } from 'lucide-react';
+import { useI18n } from '../../i18n/I18nContext';
 import {
   parseDividerContent,
   parseEpigraphContent,
@@ -206,6 +207,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
   onDeleteBlock,
   onAddBlock,
 }) => {
+  const { t } = useI18n();
   const [collapsedIds, setCollapsedIds] = useState<Record<string, boolean>>({});
   const [showAddMenu, setShowAddMenu] = useState(false);
 
@@ -254,16 +256,17 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
     }
   };
 
-  const renderBlockFields = (block: Block, index: number, meta: BlockTypeMetaItem) => {
+  const renderBlockFields = (block: Block, index: number) => {
+    const bp = t.workshop.blockPlaceholders;
     switch (block.block_type) {
       case 'subheading':
         return (
           <input
             type="text"
-            aria-label={`Subtítulo del bloque ${index + 1}`}
+            aria-label={`${t.workshop.blockLabels.subheading} ${index + 1}`}
             value={block.content}
             onChange={(e) => onLocalChangeContent(block.id, e.target.value)}
-            placeholder={meta.placeholder}
+            placeholder={bp.subheading}
             className="mos-field !bg-mos-surface font-display font-semibold !text-[18px]"
           />
         );
@@ -271,7 +274,15 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
       case 'paragraph':
       case 'dropcap_paragraph':
       case 'quote':
-      case 'callout':
+      case 'callout': {
+        const ph =
+          block.block_type === 'dropcap_paragraph'
+            ? bp.dropcap
+            : block.block_type === 'quote'
+              ? bp.quote
+              : block.block_type === 'callout'
+                ? bp.callout
+                : bp.paragraph;
         return (
           <textarea
             rows={
@@ -279,15 +290,16 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                 ? 4
                 : 3
             }
-            aria-label={`Contenido del bloque ${index + 1}`}
+            aria-label={`${t.workshop.blocksHeading} ${index + 1}`}
             value={block.content}
             onChange={(e) => onLocalChangeContent(block.id, e.target.value)}
-            placeholder={meta.placeholder}
+            placeholder={ph}
             className={`mos-field !bg-mos-surface resize-y ${
               block.block_type === 'quote' ? 'type-quote' : ''
             }`}
           />
         );
+      }
 
       case 'epigraph': {
         const ep = parseEpigraphContent(block.content);
@@ -302,7 +314,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                   JSON.stringify({ ...ep, text: e.target.value })
                 )
               }
-              placeholder="Cita o frase inicial del epígrafe..."
+              placeholder={bp.epigraphText}
               className="mos-field !bg-mos-surface type-quote resize-y"
             />
             <input
@@ -314,7 +326,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                   JSON.stringify({ ...ep, attribution: e.target.value })
                 )
               }
-              placeholder="Autor, obra o fuente..."
+              placeholder={bp.epigraphAttr}
               className="mos-field !bg-mos-surface"
             />
           </div>
@@ -334,7 +346,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                   JSON.stringify({ ...qa, speaker: e.target.value })
                 )
               }
-              placeholder="Nombre o iniciales de quien responde (ej. R. o María Gómez)..."
+              placeholder={bp.interviewSpeaker}
               className="mos-field !bg-mos-surface"
             />
             <textarea
@@ -346,7 +358,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                   JSON.stringify({ ...qa, question: e.target.value })
                 )
               }
-              placeholder="Pregunta formulada..."
+              placeholder={bp.interviewQuestion}
               className="mos-field !bg-mos-surface font-medium resize-y"
             />
             <textarea
@@ -358,7 +370,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                   JSON.stringify({ ...qa, answer: e.target.value })
                 )
               }
-              placeholder="Respuesta..."
+              placeholder={bp.interviewAnswer}
               className="mos-field !bg-mos-surface resize-y"
             />
           </div>
@@ -378,7 +390,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                   JSON.stringify({ ...mg, label: e.target.value })
                 )
               }
-              placeholder="Rótulo (ej. Nota al margen, Glosa, [1])..."
+              placeholder={bp.marginaliaLabel}
               className="mos-field !bg-mos-surface font-mono !text-[12.5px]"
             />
             <textarea
@@ -390,7 +402,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                   JSON.stringify({ ...mg, body: e.target.value })
                 )
               }
-              placeholder="Aclaración o nota ligada a la lectura..."
+              placeholder={bp.marginaliaBody}
               className="mos-field !bg-mos-surface resize-y"
             />
           </div>
@@ -400,9 +412,9 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
       case 'divider': {
         const dv = parseDividerContent(block.content);
         const variants: Array<{ id: DividerVariant; label: string }> = [
-          { id: 'line', label: 'Línea fina' },
-          { id: 'ornament', label: 'Ornamento (teselas)' },
-          { id: 'space', label: 'Espacio de respiro' },
+          { id: 'line', label: bp.dividerLine },
+          { id: 'ornament', label: bp.dividerOrnament },
+          { id: 'space', label: bp.dividerSpace },
         ];
         return (
           <div className="flex flex-wrap gap-2">
@@ -435,7 +447,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
               type="text"
               value={imgData.src}
               onChange={(e) => handleImageFieldChange(block, 'src', e.target.value)}
-              placeholder="URL o Data URI de la imagen..."
+              placeholder={bp.imageUrl}
               className="mos-field !bg-mos-surface font-mono !text-[12px]"
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -443,14 +455,14 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                 type="text"
                 value={imgData.alt}
                 onChange={(e) => handleImageFieldChange(block, 'alt', e.target.value)}
-                placeholder="Descripción accesible (alt)..."
+                placeholder={bp.imageAlt}
                 className="mos-field !bg-mos-surface"
               />
               <input
                 type="text"
                 value={imgData.credit}
                 onChange={(e) => handleImageFieldChange(block, 'credit', e.target.value)}
-                placeholder="Crédito editorial..."
+                placeholder={bp.imageCredit}
                 className="mos-field !bg-mos-surface"
               />
             </div>
@@ -458,14 +470,14 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
               type="text"
               value={imgData.caption || ''}
               onChange={(e) => handleImageFieldChange(block, 'caption', e.target.value)}
-              placeholder="Pie de figura (opcional)..."
+              placeholder={bp.imageCaption}
               className="mos-field !bg-mos-surface"
             />
             {missingAltOrCredit && (
               <div className="rounded-lg border border-mos-line bg-mos-surface px-3 py-2 flex items-center gap-2.5">
                 <span className="state-tessera state-tessera-draft" aria-hidden="true" />
                 <span className="text-[12.5px] text-mos-ink/80">
-                  Completa descripción y crédito antes de cerrar la pieza.
+                  {t.workshop.missingImageMeta}
                 </span>
               </div>
             )}
@@ -482,7 +494,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="mos-meta text-mos-ink/55">REJILLA:</span>
+                <span className="mos-meta text-mos-ink/55">{bp.galleryGrid}</span>
                 {[2, 3].map((cols) => (
                   <button
                     key={cols}
@@ -494,7 +506,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                         : 'bg-mos-surface text-mos-ink border-mos-line'
                     }`}
                   >
-                    {cols} columnas
+                    {cols} {bp.galleryColumns}
                   </button>
                 ))}
               </div>
@@ -507,7 +519,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                   }
                   className="mos-meta text-mos-terracota hover:underline cursor-pointer"
                 >
-                  + Imagen
+                  {bp.galleryAddImage}
                 </button>
               )}
             </div>
@@ -523,7 +535,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                       next[idx] = { ...next[idx], src: e.target.value };
                       updateGallery({ items: next });
                     }}
-                    placeholder={`URL imagen ${idx + 1}...`}
+                    placeholder={`URL #${idx + 1}...`}
                     className="sm:col-span-6 mos-field !bg-mos-surface font-mono !text-[12px] !min-h-[40px] !py-1.5"
                   />
                   <input
@@ -534,7 +546,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                       next[idx] = { ...next[idx], alt: e.target.value };
                       updateGallery({ items: next });
                     }}
-                    placeholder="Descripción alt..."
+                    placeholder={bp.imageAlt}
                     className="sm:col-span-5 mos-field !bg-mos-surface !min-h-[40px] !py-1.5"
                   />
                   {gal.items.length > 2 && (
@@ -545,7 +557,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                           items: gal.items.filter((_, i) => i !== idx),
                         })
                       }
-                      aria-label="Quitar imagen de galería"
+                      aria-label={t.planning.delete}
                       className="sm:col-span-1 mos-icon-btn !w-8 !h-8"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -560,14 +572,14 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                 type="text"
                 value={gal.caption || ''}
                 onChange={(e) => updateGallery({ caption: e.target.value })}
-                placeholder="Pie de foto común..."
+                placeholder={bp.galleryCommonCaption}
                 className="mos-field !bg-mos-surface !min-h-[40px] !py-1.5"
               />
               <input
                 type="text"
                 value={gal.credit || ''}
                 onChange={(e) => updateGallery({ credit: e.target.value })}
-                placeholder="Crédito general..."
+                placeholder={bp.galleryCredit}
                 className="mos-field !bg-mos-surface !min-h-[40px] !py-1.5"
               />
             </div>
@@ -587,7 +599,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                 type="text"
                 value={spec.title || ''}
                 onChange={(e) => updateSpec({ title: e.target.value })}
-                placeholder="Título de la ficha (ej. Ficha técnica)..."
+                placeholder={bp.specTitle}
                 className="mos-field !bg-mos-surface !min-h-[40px] !py-1.5 font-medium"
               />
               <button
@@ -597,7 +609,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                 }
                 className="mos-meta text-mos-terracota hover:underline shrink-0 cursor-pointer"
               >
-                + Dato
+                {bp.specAddRow}
               </button>
             </div>
 
@@ -612,7 +624,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                       next[rIdx] = { ...next[rIdx], label: e.target.value };
                       updateSpec({ rows: next });
                     }}
-                    placeholder="Campo"
+                    placeholder={bp.specField}
                     className="col-span-5 mos-field !bg-mos-surface !min-h-[40px] !py-1.5 font-mono !text-[12px]"
                   />
                   <input
@@ -623,7 +635,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                       next[rIdx] = { ...next[rIdx], value: e.target.value };
                       updateSpec({ rows: next });
                     }}
-                    placeholder="Valor"
+                    placeholder={bp.specValue}
                     className="col-span-6 mos-field !bg-mos-surface !min-h-[40px] !py-1.5"
                   />
                   <button
@@ -631,7 +643,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                     onClick={() =>
                       updateSpec({ rows: spec.rows.filter((_, i) => i !== rIdx) })
                     }
-                    aria-label="Eliminar fila"
+                    aria-label={t.planning.delete}
                     className="col-span-1 mos-icon-btn !w-8 !h-8"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -656,7 +668,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                   JSON.stringify({ ...cols, left: e.target.value })
                 )
               }
-              placeholder="Columna izquierda..."
+              placeholder={bp.colLeft}
               className="mos-field !bg-mos-surface resize-y"
             />
             <textarea
@@ -668,7 +680,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                   JSON.stringify({ ...cols, right: e.target.value })
                 )
               }
-              placeholder="Columna derecha..."
+              placeholder={bp.colRight}
               className="mos-field !bg-mos-surface resize-y"
             />
           </div>
@@ -699,7 +711,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                 className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-mos-surface border border-mos-line text-[12.5px] font-medium text-mos-ink hover:border-mos-terracota transition-colors cursor-pointer"
               >
                 <Icon className="w-3.5 h-3.5 text-mos-terracota" />
-                <span>{item.label}</span>
+                <span>{t.workshop.blockLabels[item.type]}</span>
               </button>
             );
           })}
@@ -712,7 +724,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
     <section className="module !justify-start gap-5 h-full">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-baseline gap-2.5">
-          <h2 className="type-module text-mos-ink">Bloques</h2>
+          <h2 className="type-module text-mos-ink">{t.workshop.blocksHeading}</h2>
           <span className="mos-meta text-mos-ink/45">{blocks.length}</span>
         </div>
 
@@ -725,12 +737,12 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
             {allCollapsed ? (
               <>
                 <ChevronsUpDown className="w-3.5 h-3.5" />
-                <span>Expandir todos</span>
+                <span>{t.workshop.expandAll}</span>
               </>
             ) : (
               <>
                 <ChevronsDownUp className="w-3.5 h-3.5" />
-                <span>Contraer todos</span>
+                <span>{t.workshop.collapseAll}</span>
               </>
             )}
           </button>
@@ -739,8 +751,6 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
 
       <div className="space-y-3">
         {blocks.map((block, index) => {
-          const meta =
-            BLOCK_TYPE_META.find((m) => m.type === block.block_type) || BLOCK_TYPE_META[1];
           const isCollapsed = Boolean(collapsedIds[block.id]);
 
           return (
@@ -762,7 +772,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                       {String(index + 1).padStart(2, '0')}
                     </span>
                     <span className="text-[12px] font-medium px-2 py-0.5 rounded bg-mos-surface border border-mos-line text-mos-ink/70 shrink-0">
-                      {meta.label}
+                      {t.workshop.blockLabels[block.block_type]}
                     </span>
                     <span className="text-[13.5px] text-mos-ink/75 truncate">
                       {getBlockCollapsedSummary(block)}
@@ -776,8 +786,8 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                       <button
                         type="button"
                         onClick={() => toggleBlockCollapse(block.id)}
-                        title="Contraer bloque"
-                        aria-label={`Contraer bloque ${index + 1}`}
+                        title={t.workshop.collapse}
+                        aria-label={`${t.workshop.collapse} ${index + 1}`}
                         aria-expanded={true}
                         className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-mos-ink/50 hover:text-mos-terracota hover:bg-mos-surface transition-colors cursor-pointer shrink-0"
                       >
@@ -789,7 +799,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                       </span>
 
                       <label htmlFor={`block-type-${block.id}`} className="sr-only">
-                        Tipo de bloque {index + 1}
+                        {t.workshop.blocksHeading} {index + 1}
                       </label>
                       <select
                         id={`block-type-${block.id}`}
@@ -799,24 +809,24 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                         }
                         className="h-9 px-2.5 rounded-lg border border-mos-line bg-mos-surface text-[13px] font-medium text-mos-ink cursor-pointer focus:outline-none focus:border-mos-ink"
                       >
-                        <optgroup label="Esenciales">
+                        <optgroup label={t.workshop.catBase}>
                           {BLOCK_TYPE_META.filter((i) => i.category === 'base').map((i) => (
                             <option key={i.type} value={i.type}>
-                              {i.label}
+                              {t.workshop.blockLabels[i.type]}
                             </option>
                           ))}
                         </optgroup>
-                        <optgroup label="Literarios">
+                        <optgroup label={t.workshop.catLiterary}>
                           {BLOCK_TYPE_META.filter((i) => i.category === 'literary').map((i) => (
                             <option key={i.type} value={i.type}>
-                              {i.label}
+                              {t.workshop.blockLabels[i.type]}
                             </option>
                           ))}
                         </optgroup>
-                        <optgroup label="Organización gráfica">
+                        <optgroup label={t.workshop.catGraphic}>
                           {BLOCK_TYPE_META.filter((i) => i.category === 'graphic').map((i) => (
                             <option key={i.type} value={i.type}>
-                              {i.label}
+                              {t.workshop.blockLabels[i.type]}
                             </option>
                           ))}
                         </optgroup>
@@ -865,7 +875,7 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
                     </div>
                   </div>
 
-                  <div>{renderBlockFields(block, index, meta)}</div>
+                  <div>{renderBlockFields(block, index)}</div>
                 </div>
               )}
             </div>
@@ -873,7 +883,6 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
         })}
       </div>
 
-      {/* Paleta categorizada desplegable de los 13 bloques */}
       <div className="pt-2">
         {!showAddMenu ? (
           <button
@@ -882,24 +891,26 @@ export const BlockEditorList: React.FC<BlockEditorListProps> = ({
             className="w-full py-2.5 px-4 rounded-xl border border-dashed border-mos-ink/25 text-[13.5px] font-medium text-mos-ink/70 hover:text-mos-ink hover:border-mos-ink/50 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>Añadir bloque</span>
+            <span>{t.workshop.addBlock}</span>
           </button>
         ) : (
           <div className="rounded-xl border border-mos-line bg-mos-paper/60 p-3.5 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="mos-meta text-mos-ink/55">CATÁLOGO DE BLOQUES</span>
+              <span className="mos-meta text-mos-ink/55">
+                {t.workshop.blockCatalog}
+              </span>
               <button
                 type="button"
                 onClick={() => setShowAddMenu(false)}
                 className="mos-meta text-mos-ink/45 hover:text-mos-ink cursor-pointer"
               >
-                Cerrar
+                {t.workshop.close}
               </button>
             </div>
 
-            {renderCategoryGroup('base', 'Esenciales')}
-            {renderCategoryGroup('literary', 'Literarios')}
-            {renderCategoryGroup('graphic', 'Organización gráfica')}
+            {renderCategoryGroup('base', t.workshop.catBase)}
+            {renderCategoryGroup('literary', t.workshop.catLiterary)}
+            {renderCategoryGroup('graphic', t.workshop.catGraphic)}
           </div>
         )}
       </div>

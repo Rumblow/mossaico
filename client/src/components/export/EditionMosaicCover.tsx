@@ -1,4 +1,5 @@
 import React from 'react';
+import { useI18n } from '../../i18n/I18nContext';
 import { isSafeEditorialUrl } from '../../renderer/blockRenderer';
 import { mapTokensToCssVariables } from '../../renderer/themeTokens';
 import {
@@ -62,6 +63,7 @@ export const EditionMosaicCover: React.FC<EditionMosaicCoverProps> = ({
   className = '',
   style,
 }) => {
+  const { t } = useI18n();
   const cover = coverOverride ?? resolveIssueCoverConfig(issue, articles);
   const featuredArticles = cover.featured_article_ids
     .map((id) => articles.find((a) => a.id === id))
@@ -117,7 +119,9 @@ export const EditionMosaicCover: React.FC<EditionMosaicCoverProps> = ({
         <div className="mossaico-cover-bleed-layer space-y-4">
           {featuredArticles.length > 0 && (
             <div className="mossaico-cover-featured">
-              <p className="mossaico-cover-featured-label">EN ESTA EDICIÓN</p>
+              <p className="mossaico-cover-featured-label">
+                {t.coverStudio.inThisIssue}
+              </p>
               <ul className="mossaico-cover-featured-list">
                 {featuredArticles.map((art) => (
                   <li key={art.id} className="mossaico-cover-featured-item">
@@ -134,7 +138,9 @@ export const EditionMosaicCover: React.FC<EditionMosaicCoverProps> = ({
               <span>Mossaico</span>
             </span>
             {cover.cover_image.credit && (
-              <span>Portada: {cover.cover_image.credit}</span>
+              <span>
+                {t.coverStudio.coverCreditPrefix} {cover.cover_image.credit}
+              </span>
             )}
           </div>
         </div>
@@ -172,7 +178,9 @@ export const EditionMosaicCover: React.FC<EditionMosaicCoverProps> = ({
         <div className="space-y-6">
           {featuredArticles.length > 0 && (
             <div className="mossaico-cover-featured">
-              <p className="mossaico-cover-featured-label">DESTACADOS DEL NÚMERO</p>
+              <p className="mossaico-cover-featured-label">
+                {t.coverStudio.featuredOfIssue}
+              </p>
               <ul className="mossaico-cover-featured-list">
                 {featuredArticles.map((art, idx) => (
                   <li key={art.id} className="mossaico-cover-featured-item">
@@ -231,7 +239,7 @@ export const EditionMosaicCover: React.FC<EditionMosaicCoverProps> = ({
           />
           {cover.cover_image.credit && (
             <figcaption className="mossaico-cover-media-credit">
-              Ilustración de portada: {cover.cover_image.credit}
+              {t.coverStudio.coverCreditPrefix} {cover.cover_image.credit}
             </figcaption>
           )}
         </figure>
@@ -239,7 +247,9 @@ export const EditionMosaicCover: React.FC<EditionMosaicCoverProps> = ({
 
       {featuredArticles.length > 0 && (
         <div className="mossaico-cover-featured">
-          <p className="mossaico-cover-featured-label">DESTACADOS EN PORTADA</p>
+          <p className="mossaico-cover-featured-label">
+            {t.coverStudio.featuredOnCover}
+          </p>
           <ul className="mossaico-cover-featured-list">
             {featuredArticles.map((art) => (
               <li key={art.id} className="mossaico-cover-featured-item">

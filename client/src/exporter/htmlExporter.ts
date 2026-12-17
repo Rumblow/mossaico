@@ -3,6 +3,7 @@ import {
   buildMonogramSvgMarkup,
   pickSignatureWordIndex,
 } from '../components/layout/MossaicoBrand';
+import { getStoredLocale, TRANSLATIONS } from '../i18n/I18nContext';
 import editorialCss from '../renderer/editorial.css?raw';
 import {
   isSafeEditorialUrl,
@@ -375,6 +376,8 @@ export function buildSelfContainedIssueHtml(
   tree: IssueExportTree,
   options: HtmlExportOptions = { onlyReadyArticles: true }
 ): string {
+  const locale = getStoredLocale();
+  const dict = TRANSLATIONS[locale];
   const selectedArticles = (
     options.onlyReadyArticles
       ? tree.articles.filter((a) => a.status === 'ready')
@@ -384,11 +387,14 @@ export function buildSelfContainedIssueHtml(
     .sort((a, b) => a.sort_order - b.sort_order);
 
   const tokensCssBlock = serializeTokensToCssBlock(tree.theme);
-  const formattedDate = new Date(tree.exported_at || Date.now()).toLocaleDateString('es-ES', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
+  const formattedDate = new Date(tree.exported_at || Date.now()).toLocaleDateString(
+    locale === 'en' ? 'en-US' : 'es-ES',
+    {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    }
+  );
 
   const coverHtml = serializeStructuredCoverToHtml(tree, formattedDate);
 
@@ -406,7 +412,7 @@ export function buildSelfContainedIssueHtml(
     .join('\n\n      ');
 
   return `<!DOCTYPE html>
-<html lang="es">
+<html lang="${locale}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -438,8 +444,8 @@ body {
     <div class="mossaico-editorial-container">
       ${
         selectedArticles.length > 0
-          ? `<nav class="mossaico-toc" aria-label="Sumario de la edición">
-        <h2 class="mossaico-toc-heading">SUMARIO DE LA EDICIÓN</h2>
+          ? `<nav class="mossaico-toc" aria-label="${escapeHtml(dict.export.tocHeading)}">
+        <h2 class="mossaico-toc-heading">${escapeHtml(dict.export.tocHeading)}</h2>
         <ol class="mossaico-toc-list">
           ${tocItemsHtml}
         </ol>
@@ -452,9 +458,9 @@ body {
       <footer class="mossaico-colophon">
         <div class="mossaico-colophon-brand">
           ${buildMonogramSvgMarkup(24)}
-          <span>Compuesto con Mossaico</span>
+          <span>${escapeHtml(dict.export.colophonBrand)}</span>
         </div>
-        <span class="mossaico-colophon-tagline">Del fragmento a la edición.</span>
+        <span class="mossaico-colophon-tagline">${escapeHtml(dict.export.colophonTagline)}</span>
       </footer>
     </div>
   </main>

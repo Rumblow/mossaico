@@ -6,11 +6,13 @@ import { AppShell } from '../components/layout/AppShell';
 import { MossaicoMonogram } from '../components/layout/MossaicoBrand';
 import { downloadSelfContainedHtml } from '../exporter/htmlExporter';
 import { downloadIssueJson } from '../exporter/jsonExporter';
+import { useI18n } from '../i18n/I18nContext';
 import { BlockRenderer } from '../renderer/blockRenderer';
 import { injectThemeTokens, mapTokensToCssVariables } from '../renderer/themeTokens';
 import { IssueExportTree } from '../types';
 
 export const ExportPage: React.FC = () => {
+  const { locale, t } = useI18n();
   const [tree, setTree] = useState<IssueExportTree | null>(null);
   const [onlyReady, setOnlyReady] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -52,12 +54,12 @@ export const ExportPage: React.FC = () => {
 
   const dateLabel = useMemo(
     () =>
-      new Date().toLocaleDateString('es-ES', {
+      new Date().toLocaleDateString(locale === 'en' ? 'en-US' : 'es-ES', {
         year: 'numeric',
         month: 'short',
         day: 'numeric',
       }),
-    []
+    [locale]
   );
 
   return (
@@ -73,7 +75,7 @@ export const ExportPage: React.FC = () => {
             style={{ gridColumn: 'span 12', gridRow: 'span 2' }}
             className="no-print module-empty items-center justify-center text-center"
           >
-            <p className="mos-meta text-mos-ink/50">Compilando edición...</p>
+            <p className="mos-meta text-mos-ink/50">{t.export.compiling}</p>
           </div>
         ) : error || !tree ? (
           <div
@@ -82,12 +84,11 @@ export const ExportPage: React.FC = () => {
           >
             <span className="state-tessera state-tessera-key" aria-hidden="true" />
             <p className="text-[14px] leading-[24px]">
-              {error || 'Árbol de edición no disponible.'}
+              {error || t.export.unavailable}
             </p>
           </div>
         ) : (
           <>
-            {/* Fila 1–2: Resumen de auditoría (8x2) + Exportar (4x2) */}
             <EditorialAuditPanel
               tree={tree}
               onlyReady={onlyReady}
@@ -99,7 +100,6 @@ export const ExportPage: React.FC = () => {
               onPrintPdf={() => window.print()}
             />
 
-            {/* Primera página de la edición: Portada Estructurada (cover_json) con salto automático en @media print */}
             <EditionMosaicCover
               publication={tree.publication}
               issue={tree.issue}
@@ -110,7 +110,6 @@ export const ExportPage: React.FC = () => {
               style={{ gridColumn: 'span 12' }}
             />
 
-            {/* Pliego de lectura continua gobernado por los tokens de la temática activa */}
             <section
               style={{ gridColumn: 'span 12', ...cssVars }}
               className="mossaico-editorial-sheet"
@@ -118,15 +117,17 @@ export const ExportPage: React.FC = () => {
               <div className="mossaico-editorial-container">
                 {visibleArticles.length === 0 ? (
                   <div className="text-center py-8 space-y-2">
-                    <span className="mos-meta block">EDICIÓN SIN PIEZAS COMPILADAS</span>
+                    <span className="mos-meta block">
+                      {t.export.emptyCompiledHeading}
+                    </span>
                     <p className="text-[14px] leading-[24px] opacity-80">
-                      Aprueba al menos una pieza como <strong>ready</strong> en la Pauta o desactiva el filtro superior para revisar borradores.
+                      {t.export.emptyCompiledHint}
                     </p>
                   </div>
                 ) : (
                   <>
-                    <nav className="mossaico-toc" aria-label="Sumario de la edición">
-                      <h2 className="mossaico-toc-heading">SUMARIO DE LA EDICIÓN</h2>
+                    <nav className="mossaico-toc" aria-label={t.export.tocHeading}>
+                      <h2 className="mossaico-toc-heading">{t.export.tocHeading}</h2>
                       <ol className="mossaico-toc-list">
                         {visibleArticles.map((art, index) => (
                           <li key={art.id} className="mossaico-toc-item">
@@ -152,7 +153,9 @@ export const ExportPage: React.FC = () => {
                       >
                         <header className="mossaico-article-header">
                           <p className="mossaico-article-index-label">
-                            PIEZA {String(index + 1).padStart(2, '0')} · {tree.publication.title}
+                            {t.export.piecePrefix}{' '}
+                            {String(index + 1).padStart(2, '0')} ·{' '}
+                            {tree.publication.title}
                           </p>
                           <h2 className="mossaico-article-title">{article.title}</h2>
                           {article.thesis && article.thesis.trim() && (
@@ -178,10 +181,10 @@ export const ExportPage: React.FC = () => {
                 <footer className="mossaico-colophon">
                   <div className="mossaico-colophon-brand">
                     <MossaicoMonogram size={24} />
-                    <span>Compuesto con Mossaico</span>
+                    <span>{t.export.colophonBrand}</span>
                   </div>
                   <span className="mossaico-colophon-tagline">
-                    Del fragmento a la edición.
+                    {t.export.colophonTagline}
                   </span>
                 </footer>
               </div>

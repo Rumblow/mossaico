@@ -1,4 +1,5 @@
 import React from 'react';
+import { getStoredLocale, TRANSLATIONS } from '../i18n/I18nContext';
 import {
   Block,
   DividerBlockContent,
@@ -224,6 +225,7 @@ export interface BlockRendererProps {
  * Componente puro de renderizado editorial de los 13 bloques semánticos.
  */
 export const BlockRenderer: React.FC<BlockRendererProps> = ({ block }) => {
+  const tr = TRANSLATIONS[getStoredLocale()].workshop.renderer;
   switch (block.block_type) {
     case 'subheading':
       if (!block.content.trim()) return null;
@@ -292,14 +294,16 @@ export const BlockRenderer: React.FC<BlockRendererProps> = ({ block }) => {
         <div className="mossaico-block-interview">
           {qa.question.trim() && (
             <p className="mossaico-block-interview-q">
-              <span className="mossaico-block-interview-tag">Pregunta</span>
+              <span className="mossaico-block-interview-tag">
+                {tr.questionTag}
+              </span>
               {renderInlineMarkdownNodes(qa.question)}
             </p>
           )}
           {qa.answer.trim() && (
             <p className="mossaico-block-interview-a">
               <span className="mossaico-block-interview-tag">
-                {qa.speaker?.trim() || 'Respuesta'}
+                {qa.speaker?.trim() || tr.answerTag}
               </span>
               {renderMultilineOrListContent(qa.answer)}
             </p>
@@ -354,14 +358,16 @@ export const BlockRenderer: React.FC<BlockRendererProps> = ({ block }) => {
             />
           ) : (
             <div className="mossaico-block-image-placeholder">
-              Imagen pendiente de fuente válida {img.alt ? `— ${img.alt}` : ''}
+              {tr.pendingImage} {img.alt ? `— ${img.alt}` : ''}
             </div>
           )}
           {(img.caption || img.credit) && (
             <figcaption className="mossaico-block-figcaption">
               <span>{img.caption}</span>
               {img.credit && (
-                <span className="mossaico-block-credit">Crédito: {img.credit}</span>
+                <span className="mossaico-block-credit">
+                  {tr.creditPrefix} {img.credit}
+                </span>
               )}
             </figcaption>
           )}
@@ -386,7 +392,7 @@ export const BlockRenderer: React.FC<BlockRendererProps> = ({ block }) => {
                 <img
                   key={idx}
                   src={it.src}
-                  alt={it.alt || `Imagen ${idx + 1}`}
+                  alt={it.alt || `Image ${idx + 1}`}
                   className="mossaico-block-gallery-img"
                   loading="lazy"
                 />
@@ -394,14 +400,16 @@ export const BlockRenderer: React.FC<BlockRendererProps> = ({ block }) => {
             </div>
           ) : (
             <div className="mossaico-block-image-placeholder">
-              Galería ({gal.columns} columnas) — añade URLs de imagen válidas
+              {tr.pendingGalleryPrefix} ({gal.columns}) — {tr.pendingGallerySuffix}
             </div>
           )}
           {(gal.caption || gal.credit) && (
             <figcaption className="mossaico-block-figcaption">
               <span>{gal.caption}</span>
               {gal.credit && (
-                <span className="mossaico-block-credit">Crédito: {gal.credit}</span>
+                <span className="mossaico-block-credit">
+                  {tr.creditPrefix} {gal.credit}
+                </span>
               )}
             </figcaption>
           )}

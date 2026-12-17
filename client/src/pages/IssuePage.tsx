@@ -9,6 +9,7 @@ import { ArticleIndexList } from '../components/planning/ArticleIndexList';
 import { IssueCoverStudio } from '../components/planning/IssueCoverStudio';
 import { IssueMetadataHeader } from '../components/planning/IssueMetadataHeader';
 import { ThemeTypographyStudio } from '../components/planning/ThemeTypographyStudio';
+import { useI18n } from '../i18n/I18nContext';
 import {
   FONT_PAIRING_PRESETS,
   injectThemeTokens,
@@ -26,6 +27,7 @@ import {
 type IssueTab = 'sumario' | 'portada' | 'tema';
 
 export const IssuePage: React.FC = () => {
+  const { t } = useI18n();
   const [bundle, setBundle] = useState<IssueBundleResponse | null>(null);
   const [activeTab, setActiveTab] = useState<IssueTab>('sumario');
   const [loading, setLoading] = useState(true);
@@ -188,21 +190,21 @@ export const IssuePage: React.FC = () => {
       <div className="flex items-center gap-2.5">
         <span className="state-tessera state-tessera-key" aria-hidden="true" />
         <h2 id="new-piece-heading" className="type-module text-mos-ink">
-          Nueva pieza
+          {t.planning.newPieceTitle}
         </h2>
       </div>
 
       <form onSubmit={handleCreateArticle} className="space-y-4 my-auto">
         <div>
           <label htmlFor="new-piece-title" className="sr-only">
-            Titular de la pieza
+            {t.planning.newPiecePlaceholder}
           </label>
           <input
             id="new-piece-title"
             type="text"
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
-            placeholder="Título preliminar..."
+            placeholder={t.planning.newPiecePlaceholder}
             required
             className="mos-field"
           />
@@ -210,14 +212,14 @@ export const IssuePage: React.FC = () => {
 
         <div>
           <label htmlFor="new-piece-thesis" className="sr-only">
-            Tesis rectora (opcional)
+            {t.planning.newThesisPlaceholder}
           </label>
           <input
             id="new-piece-thesis"
             type="text"
             value={newThesis}
             onChange={(e) => setNewThesis(e.target.value)}
-            placeholder="Tesis o enfoque (opcional)..."
+            placeholder={t.planning.newThesisPlaceholder}
             className="mos-field"
           />
         </div>
@@ -229,7 +231,9 @@ export const IssuePage: React.FC = () => {
             disabled={creating || !newTitle.trim()}
           >
             <Plus className="w-4 h-4" />
-            <span>{creating ? 'Creando...' : 'Crear pieza'}</span>
+            <span>
+              {creating ? t.planning.creatingPiece : t.planning.createPiece}
+            </span>
           </MagneticPillButton>
         </div>
       </form>
@@ -251,7 +255,7 @@ export const IssuePage: React.FC = () => {
             style={{ gridColumn: 'span 12', gridRow: 'span 2' }}
             className="module-empty items-center justify-center text-center"
           >
-            <p className="mos-meta text-mos-ink/50">Cargando pauta...</p>
+            <p className="mos-meta text-mos-ink/50">{t.planning.loading}</p>
           </div>
         ) : error ? (
           <div
@@ -267,7 +271,7 @@ export const IssuePage: React.FC = () => {
               variant="secondary"
               onClick={loadActiveIssue}
             >
-              Reintentar
+              {t.planning.retry}
             </MagneticPillButton>
           </div>
         ) : (
@@ -281,12 +285,11 @@ export const IssuePage: React.FC = () => {
                 onUpdateIssue={handleUpdateIssue}
               />
 
-              {/* Sub-navegación limpia en mosaico dentro de Pauta: Sumario · Portada · Tema y Tipografía */}
               <div
                 style={{ gridColumn: 'span 12' }}
                 className="flex flex-wrap items-center justify-between gap-4"
               >
-                <div className="mos-stage-mosaic" role="tablist" aria-label="Secciones de la edición">
+                <div className="mos-stage-mosaic" role="tablist">
                   <button
                     type="button"
                     role="tab"
@@ -299,7 +302,9 @@ export const IssuePage: React.FC = () => {
                     }`}
                   >
                     <Layers className="w-3.5 h-3.5" />
-                    <span>Sumario ({bundle.articles.length})</span>
+                    <span>
+                      {t.planning.tabContents} ({bundle.articles.length})
+                    </span>
                   </button>
 
                   <button
@@ -314,7 +319,7 @@ export const IssuePage: React.FC = () => {
                     }`}
                   >
                     <BookImage className="w-3.5 h-3.5" />
-                    <span>Portada</span>
+                    <span>{t.planning.tabCover}</span>
                   </button>
 
                   <button
@@ -329,16 +334,15 @@ export const IssuePage: React.FC = () => {
                     }`}
                   >
                     <Palette className="w-3.5 h-3.5" />
-                    <span>Tema y Tipografía</span>
+                    <span>{t.planning.tabTheme}</span>
                   </button>
                 </div>
 
                 <span className="mos-meta text-mos-ink/45">
-                  Tema activo: {bundle.theme.name}
+                  {t.planning.activeThemePrefix} {bundle.theme.name}
                 </span>
               </div>
 
-              {/* Contenido según pestaña activa */}
               {activeTab === 'sumario' && (
                 <>
                   <ArticleIndexList
@@ -358,13 +362,15 @@ export const IssuePage: React.FC = () => {
                     <div className="flex flex-wrap items-center justify-between gap-4">
                       <span className="text-[14px] text-mos-ink/70">
                         <strong className="font-semibold text-mos-ink">
-                          {counts.ready} de {counts.total}
+                          {counts.ready} {t.planning.readyProgressOf} {counts.total}
                         </strong>{' '}
-                        {counts.total === 1 ? 'pieza lista' : 'piezas listas'} para exportar
+                        {counts.total === 1
+                          ? t.planning.pieceReadySingular
+                          : t.planning.pieceReadyPlural}
                       </span>
 
                       <Link to="/issue/export" className="btn-tertiary">
-                        <span>Ir a auditoría</span>
+                        <span>{t.planning.goToAudit}</span>
                         <ArrowRight className="w-4 h-4" />
                       </Link>
                     </div>

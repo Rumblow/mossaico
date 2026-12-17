@@ -2,6 +2,12 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Download, FileJson, Printer } from 'lucide-react';
 import {
+  getStoredLocale,
+  Locale,
+  TRANSLATIONS,
+  useI18n,
+} from '../../i18n/I18nContext';
+import {
   parseGalleryContent,
   parseImageBlockContent,
 } from '../../renderer/blockRenderer';
@@ -9,14 +15,18 @@ import { EditorialAuditFinding, IssueExportTree } from '../../types';
 import { MagneticPillButton } from '../layout/MossaicoBrand';
 import { resolveIssueCoverConfig } from './EditionMosaicCover';
 
-export function runEditorialAudit(tree: IssueExportTree): EditorialAuditFinding[] {
+export function runEditorialAudit(
+  tree: IssueExportTree,
+  locale: Locale = getStoredLocale()
+): EditorialAuditFinding[] {
+  const f = TRANSLATIONS[locale].export.findings;
   const findings: EditorialAuditFinding[] = [];
   const readyArticles = tree.articles.filter((a) => a.status === 'ready');
 
   if (readyArticles.length === 0) {
     findings.push({
       severity: 'error',
-      message: 'No hay piezas aprobadas en estado listo.',
+      message: f.noReady,
     });
   }
 
@@ -28,7 +38,7 @@ export function runEditorialAudit(tree: IssueExportTree): EditorialAuditFinding[
   ) {
     findings.push({
       severity: 'warning',
-      message: 'La imagen de portada carece de descripción (alt) o crédito.',
+      message: f.coverMissingMeta,
     });
   }
 
@@ -38,7 +48,7 @@ export function runEditorialAudit(tree: IssueExportTree): EditorialAuditFinding[
         severity: 'info',
         articleId: article.id,
         articleTitle: article.title,
-        message: `Excluida (${article.status === 'draft' ? 'borrador' : 'idea'})`,
+        message: article.status === 'draft' ? f.excludedDraft : f.excludedIdea,
       });
     }
 
@@ -47,7 +57,7 @@ export function runEditorialAudit(tree: IssueExportTree): EditorialAuditFinding[
         severity: article.status === 'ready' ? 'warning' : 'info',
         articleId: article.id,
         articleTitle: article.title,
-        message: 'Sin tesis consignada',
+        message: f.missingThesis,
       });
     }
 
@@ -59,7 +69,7 @@ export function runEditorialAudit(tree: IssueExportTree): EditorialAuditFinding[
         severity: article.status === 'ready' ? 'error' : 'warning',
         articleId: article.id,
         articleTitle: article.title,
-        message: 'Sin bloques con contenido',
+        message: f.emptyBlocks,
       });
     }
 
@@ -71,14 +81,14 @@ export function runEditorialAudit(tree: IssueExportTree): EditorialAuditFinding[
             severity: 'error',
             articleId: article.id,
             articleTitle: article.title,
-            message: 'Imagen sin fuente (src)',
+            message: f.imageNoSrc,
           });
         } else if (!img.alt.trim() || !img.credit.trim()) {
           findings.push({
             severity: 'warning',
             articleId: article.id,
             articleTitle: article.title,
-            message: 'Imagen sin descripción o crédito',
+            message: f.imageMissingMeta,
           });
         }
       } else if (block.block_type === 'gallery') {
@@ -88,7 +98,7 @@ export function runEditorialAudit(tree: IssueExportTree): EditorialAuditFinding[
             severity: 'warning',
             articleId: article.id,
             articleTitle: article.title,
-            message: 'Galería sin imágenes válidas',
+            message: f.galleryEmpty,
           });
         }
       }
@@ -115,7 +125,8 @@ export const EditorialAuditPanel: React.FC<EditorialAuditPanelProps> = ({
   onDownloadJson,
   onPrintPdf,
 }) => {
-  const findings = runEditorialAudit(tree);
+  const { locale, t } = useI18n();
+  const findings = runEditorialAudit(tree, locale);
   const readyCount = tree.articles.filter((a) => a.status === 'ready').length;
 
   return (
@@ -127,14 +138,13 @@ export const EditorialAuditPanel: React.FC<EditorialAuditPanelProps> = ({
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div className="space-y-1">
             <span className="mos-meta text-mos-ink/50 block">
-              AUDITORÍA · {readyCount} DE {tree.articles.length} LISTAS
+              {t.export.auditPrefix} · {readyCount} {t.export.ofLabel}{' '}
+              {tree.articles.length} {t.export.readyUpper}
             </span>
-            <h2 className="type-section text-mos-ink">
-              Todo lo que sale, sale listo.
-            </h2>
+            <h2 className="type-section text-mos-ink">{t.export.headline}</h2>
           </div>
           <span className="mos-meta text-mos-ink/45">
-            Tema: {tree.theme.name}
+            {t.export.themePrefix} {tree.theme.name}
           </span>
         </div>
 
@@ -143,7 +153,7 @@ export const EditorialAuditPanel: React.FC<EditorialAuditPanelProps> = ({
             <div className="py-3 flex items-center gap-3">
               <span className="state-tessera state-tessera-ready" aria-hidden="true" />
               <p className="text-[14.5px] text-mos-ink/80">
-                Todas las piezas y la portada cumplen con tesis, bloques y créditos verificados.
+                {t.export.allPassed}
               </p>
             </div>
           ) : (
@@ -176,7 +186,7 @@ export const EditorialAuditPanel: React.FC<EditorialAuditPanelProps> = ({
                     to={`/articles/${finding.articleId}/edit`}
                     className="btn-tertiary shrink-0"
                   >
-                    Corregir
+                    {t.export.fixAction}
                   </Link>
                 )}
               </div>
@@ -190,8 +200,10 @@ export const EditorialAuditPanel: React.FC<EditorialAuditPanelProps> = ({
         className="no-print module gap-6"
       >
         <div className="space-y-1">
-          <span className="mos-meta text-mos-ink/50">SALIDA</span>
-          <h2 className="type-module text-mos-ink">Exportar edición</h2>
+          <span className="mos-meta text-mos-ink/50">
+            {t.export.outputKicker}
+          </span>
+          <h2 className="type-module text-mos-ink">{t.export.exportHeading}</h2>
         </div>
 
         <div className="space-y-2.5 my-auto">
@@ -202,7 +214,7 @@ export const EditorialAuditPanel: React.FC<EditorialAuditPanelProps> = ({
             className="w-full"
           >
             <Download className="w-4 h-4" />
-            <span>Descargar HTML5</span>
+            <span>{t.export.downloadHtml}</span>
           </MagneticPillButton>
 
           <div className="grid grid-cols-2 gap-2.5">
@@ -235,7 +247,7 @@ export const EditorialAuditPanel: React.FC<EditorialAuditPanelProps> = ({
             onChange={(e) => onToggleOnlyReady(e.target.checked)}
             className="w-4 h-4 accent-[#C2562E]"
           />
-          <span>Solo piezas listas</span>
+          <span>{t.export.onlyReadyToggle}</span>
         </label>
       </aside>
     </>

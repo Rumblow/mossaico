@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Star } from 'lucide-react';
+import { useI18n } from '../../i18n/I18nContext';
 import {
   Article,
   Issue,
@@ -22,26 +23,10 @@ export interface IssueCoverStudioProps {
   onSaveCover: (nextCover: IssueCoverConfig) => Promise<void>;
 }
 
-const LAYOUT_OPTIONS: Array<{
-  id: IssueCoverLayout;
-  title: string;
-  desc: string;
-}> = [
-  {
-    id: 'classic_vertical',
-    title: 'Clásica vertical',
-    desc: 'Cabecera editorial, imagen enmarcada y sumario de destacados.',
-  },
-  {
-    id: 'bleed_image',
-    title: 'Imagen a sangre',
-    desc: 'Fondo visual completo con velo oscuro y tipografía superpuesta.',
-  },
-  {
-    id: 'minimal_typographic',
-    title: 'Tipográfica minimalista',
-    desc: 'Composición pura centrada en la jerarquía de tipos sin imagen.',
-  },
+const LAYOUT_IDS: IssueCoverLayout[] = [
+  'classic_vertical',
+  'bleed_image',
+  'minimal_typographic',
 ];
 
 export const IssueCoverStudio: React.FC<IssueCoverStudioProps> = ({
@@ -51,6 +36,7 @@ export const IssueCoverStudio: React.FC<IssueCoverStudioProps> = ({
   articles,
   onSaveCover,
 }) => {
+  const { t } = useI18n();
   const [draft, setDraft] = useState<IssueCoverConfig>(() =>
     resolveIssueCoverConfig(issue, articles)
   );
@@ -86,7 +72,6 @@ export const IssueCoverStudio: React.FC<IssueCoverStudioProps> = ({
 
   return (
     <>
-      {/* Controles de Portada Estructurada (5 columnas) */}
       <form
         onSubmit={handleSubmit}
         style={{ gridColumn: 'span 5' }}
@@ -94,39 +79,43 @@ export const IssueCoverStudio: React.FC<IssueCoverStudioProps> = ({
       >
         <div className="flex items-center justify-between">
           <div>
-            <span className="mos-meta text-mos-ink/50 block">PRIMERA PÁGINA</span>
-            <h2 className="type-module text-mos-ink">Portada de la edición</h2>
+            <span className="mos-meta text-mos-ink/50 block">
+              {t.coverStudio.kicker}
+            </span>
+            <h2 className="type-module text-mos-ink">{t.coverStudio.heading}</h2>
           </div>
 
           {savedToast && (
-            <span className="mos-meta text-mos-verde">Guardada</span>
+            <span className="mos-meta text-mos-verde">{t.coverStudio.saved}</span>
           )}
         </div>
 
-        {/* Selector de las 3 composiciones cerradas */}
         <div className="space-y-2">
-          <span className="mos-meta text-mos-ink/55 block">COMPOSICIÓN</span>
+          <span className="mos-meta text-mos-ink/55 block">
+            {t.coverStudio.composition}
+          </span>
           <div className="grid grid-cols-1 gap-2">
-            {LAYOUT_OPTIONS.map((opt) => {
-              const active = draft.layout === opt.id;
+            {LAYOUT_IDS.map((layoutId) => {
+              const active = draft.layout === layoutId;
+              const meta = t.coverStudio.layouts[layoutId];
               return (
                 <button
-                  key={opt.id}
+                  key={layoutId}
                   type="button"
-                  onClick={() => setDraft((p) => ({ ...p, layout: opt.id }))}
+                  onClick={() => setDraft((p) => ({ ...p, layout: layoutId }))}
                   className={`text-left px-4 py-3 rounded-xl border transition-colors cursor-pointer ${
                     active
                       ? 'bg-mos-ink text-mos-paper border-mos-ink'
                       : 'bg-mos-paper/60 text-mos-ink border-mos-line hover:border-mos-ink/40'
                   }`}
                 >
-                  <div className="font-semibold text-[14px]">{opt.title}</div>
+                  <div className="font-semibold text-[14px]">{meta.title}</div>
                   <div
                     className={`text-[12.5px] leading-[18px] mt-0.5 ${
                       active ? 'text-mos-paper/75' : 'text-mos-ink/65'
                     }`}
                   >
-                    {opt.desc}
+                    {meta.desc}
                   </div>
                 </button>
               );
@@ -134,14 +123,13 @@ export const IssueCoverStudio: React.FC<IssueCoverStudioProps> = ({
           </div>
         </div>
 
-        {/* Textos de portada */}
         <div className="space-y-3">
           <div className="space-y-1">
             <label
               htmlFor="cover-issue-label"
               className="block text-[13px] font-medium text-mos-ink/70"
             >
-              Rótulo de número / fecha
+              {t.coverStudio.issueLabelField}
             </label>
             <input
               id="cover-issue-label"
@@ -150,7 +138,7 @@ export const IssueCoverStudio: React.FC<IssueCoverStudioProps> = ({
               onChange={(e) =>
                 setDraft((p) => ({ ...p, issue_label: e.target.value }))
               }
-              placeholder="Ej. Año I · N.º 01"
+              placeholder={t.coverStudio.issueLabelPlaceholder}
               className="mos-field font-mono !text-[13px]"
             />
           </div>
@@ -160,7 +148,7 @@ export const IssueCoverStudio: React.FC<IssueCoverStudioProps> = ({
               htmlFor="cover-title"
               className="block text-[13px] font-medium text-mos-ink/70"
             >
-              Título principal en portada
+              {t.coverStudio.titleField}
             </label>
             <input
               id="cover-title"
@@ -177,7 +165,7 @@ export const IssueCoverStudio: React.FC<IssueCoverStudioProps> = ({
               htmlFor="cover-subtitle"
               className="block text-[13px] font-medium text-mos-ink/70"
             >
-              Subtítulo o lema de la edición
+              {t.coverStudio.subtitleField}
             </label>
             <textarea
               id="cover-subtitle"
@@ -186,16 +174,17 @@ export const IssueCoverStudio: React.FC<IssueCoverStudioProps> = ({
               onChange={(e) =>
                 setDraft((p) => ({ ...p, subtitle: e.target.value }))
               }
-              placeholder="Lema editorial del número..."
+              placeholder={t.coverStudio.subtitlePlaceholder}
               className="mos-field resize-y"
             />
           </div>
         </div>
 
-        {/* Imagen de portada (oculta si la composición es puramente tipográfica) */}
         {draft.layout !== 'minimal_typographic' && (
           <div className="space-y-2.5 pt-2 border-t border-mos-line/70">
-            <span className="mos-meta text-mos-ink/55 block">IMAGEN DE PORTADA</span>
+            <span className="mos-meta text-mos-ink/55 block">
+              {t.coverStudio.coverImageHeading}
+            </span>
             <input
               type="text"
               value={draft.cover_image.src}
@@ -205,7 +194,7 @@ export const IssueCoverStudio: React.FC<IssueCoverStudioProps> = ({
                   cover_image: { ...p.cover_image, src: e.target.value },
                 }))
               }
-              placeholder="URL o Data URI de imagen..."
+              placeholder={t.coverStudio.imageUrlPlaceholder}
               className="mos-field font-mono !text-[12px]"
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -218,7 +207,7 @@ export const IssueCoverStudio: React.FC<IssueCoverStudioProps> = ({
                     cover_image: { ...p.cover_image, alt: e.target.value },
                   }))
                 }
-                placeholder="Descripción (alt)..."
+                placeholder={t.coverStudio.imageAltPlaceholder}
                 className="mos-field"
               />
               <input
@@ -230,21 +219,20 @@ export const IssueCoverStudio: React.FC<IssueCoverStudioProps> = ({
                     cover_image: { ...p.cover_image, credit: e.target.value },
                   }))
                 }
-                placeholder="Crédito..."
+                placeholder={t.coverStudio.imageCreditPlaceholder}
                 className="mos-field"
               />
             </div>
           </div>
         )}
 
-        {/* Destacados automáticos del sumario */}
         <div className="space-y-2 pt-2 border-t border-mos-line/70">
           <span className="mos-meta text-mos-ink/55 block">
-            DESTACADOS EN PORTADA ({draft.featured_article_ids.length})
+            {t.coverStudio.featuredHeading} ({draft.featured_article_ids.length})
           </span>
           {articles.length === 0 ? (
             <p className="text-[13px] text-mos-ink/55">
-              Crea piezas en el Sumario para destacarlas aquí.
+              {t.coverStudio.noArticlesHint}
             </p>
           ) : (
             <div className="space-y-1.5">
@@ -279,19 +267,20 @@ export const IssueCoverStudio: React.FC<IssueCoverStudioProps> = ({
         <div className="pt-2 flex justify-end">
           <MagneticPillButton type="submit" variant="primary" disabled={saving}>
             <Check className="w-4 h-4" />
-            <span>{saving ? 'Guardando portada...' : 'Guardar portada'}</span>
+            <span>
+              {saving ? t.coverStudio.savingCover : t.coverStudio.saveCover}
+            </span>
           </MagneticPillButton>
         </div>
       </form>
 
-      {/* Vista previa en vivo de la portada con el tema activo (7 columnas) */}
       <section
         style={{ gridColumn: 'span 7' }}
         className="module !justify-start gap-4"
       >
         <div className="flex items-center justify-between">
           <span className="mos-meta text-mos-ink/50">
-            VISTA PREVIA DE PORTADA · SALTO DE PÁGINA AUTOMÁTICO EN PDF
+            {t.coverStudio.previewHeader}
           </span>
           <span className="mos-meta text-mos-ink/45">{theme.name}</span>
         </div>

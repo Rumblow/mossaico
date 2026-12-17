@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowRight, ArrowUp, Star, Trash2 } from 'lucide-react';
+import { useI18n } from '../../i18n/I18nContext';
 import { Article, ArticleStatus } from '../../types';
 import { MagneticPillLink } from '../layout/MossaicoBrand';
 
@@ -29,6 +30,7 @@ export const ArticleIndexList: React.FC<ArticleIndexListProps> = ({
   onDelete,
   newPieceModule,
 }) => {
+  const { t } = useI18n();
   const [draggedId, setDraggedId] = useState<string | null>(null);
 
   const moveByOffset = async (index: number, offset: -1 | 1) => {
@@ -93,10 +95,10 @@ export const ArticleIndexList: React.FC<ArticleIndexListProps> = ({
                   onClick={() => onToggleFeatured(article.id)}
                   title={
                     isFeatured
-                      ? 'Quitar de destacados de portada'
-                      : 'Destacar en portada'
+                      ? t.planning.unfeatureFromCover
+                      : t.planning.featureInCover
                   }
-                  aria-label="Destacar en portada"
+                  aria-label={t.planning.featureInCover}
                   className="mos-icon-btn !w-9 !h-9"
                 >
                   <Star
@@ -109,7 +111,7 @@ export const ArticleIndexList: React.FC<ArticleIndexListProps> = ({
                 </button>
 
                 <label htmlFor={`status-${article.id}`} className="sr-only">
-                  Estado de {article.title}
+                  {t.planning.fieldStatus}
                 </label>
                 <select
                   id={`status-${article.id}`}
@@ -119,17 +121,17 @@ export const ArticleIndexList: React.FC<ArticleIndexListProps> = ({
                   }
                   className="h-9 px-2.5 rounded-lg border border-transparent hover:border-mos-line bg-transparent text-[13px] font-medium text-mos-ink/75 cursor-pointer"
                 >
-                  <option value="idea">Idea</option>
-                  <option value="draft">Borrador</option>
-                  <option value="ready">Listo</option>
+                  <option value="idea">{t.planning.articleStatus.idea}</option>
+                  <option value="draft">{t.planning.articleStatus.draft}</option>
+                  <option value="ready">{t.planning.articleStatus.ready}</option>
                 </select>
 
                 <button
                   type="button"
                   disabled={index === 0}
                   onClick={() => moveByOffset(index, -1)}
-                  title="Subir"
-                  aria-label={`Subir pieza ${article.title}`}
+                  title={t.planning.moveUp}
+                  aria-label={t.planning.moveUp}
                   className="mos-icon-btn !w-9 !h-9"
                 >
                   <ArrowUp className="w-3.5 h-3.5" />
@@ -139,8 +141,8 @@ export const ArticleIndexList: React.FC<ArticleIndexListProps> = ({
                   type="button"
                   disabled={index === articles.length - 1}
                   onClick={() => moveByOffset(index, 1)}
-                  title="Bajar"
-                  aria-label={`Bajar pieza ${article.title}`}
+                  title={t.planning.moveDown}
+                  aria-label={t.planning.moveDown}
                   className="mos-icon-btn !w-9 !h-9"
                 >
                   <ArrowDown className="w-3.5 h-3.5" />
@@ -149,12 +151,16 @@ export const ArticleIndexList: React.FC<ArticleIndexListProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    if (window.confirm(`¿Eliminar «${article.title}»?`)) {
+                    if (
+                      window.confirm(
+                        `${t.planning.confirmDeletePrefix} «${article.title}»?`
+                      )
+                    ) {
                       onDelete(article.id);
                     }
                   }}
-                  title="Eliminar"
-                  aria-label={`Eliminar pieza ${article.title}`}
+                  title={t.planning.delete}
+                  aria-label={t.planning.delete}
                   className="mos-icon-btn !w-9 !h-9"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -182,20 +188,24 @@ export const ArticleIndexList: React.FC<ArticleIndexListProps> = ({
             <div className="flex items-center justify-between gap-2 pt-2">
               <span className="text-[13px] text-mos-ink/55">
                 {article.block_count ?? 0}{' '}
-                {(article.block_count ?? 0) === 1 ? 'bloque' : 'bloques'}
+                {(article.block_count ?? 0) === 1
+                  ? t.planning.blockSingular
+                  : t.planning.blockPlural}
                 {(article.note_count ?? 0) > 0
                   ? ` · ${article.note_count} ${
-                      article.note_count === 1 ? 'nota' : 'notas'
+                      article.note_count === 1
+                        ? t.planning.noteSingular
+                        : t.planning.notePlural
                     }`
                   : ''}
-                {isFeatured ? ' · Portada' : ''}
+                {isFeatured ? ` · ${t.planning.featuredBadge}` : ''}
               </span>
 
               <MagneticPillLink
                 to={`/articles/${article.id}/edit`}
                 variant="secondary"
               >
-                <span>Abrir</span>
+                <span>{t.planning.openPiece}</span>
                 <ArrowRight className="w-4 h-4" />
               </MagneticPillLink>
             </div>

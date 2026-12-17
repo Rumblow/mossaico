@@ -8,45 +8,7 @@ import {
   MossaicoMonogram,
   useMagneticButtons,
 } from '../components/layout/MossaicoBrand';
-
-const SERVICES = [
-  {
-    num: '01',
-    title: 'Pauta editorial',
-    desc: 'Ordena el sumario del número y sigue el avance de cada pieza de un vistazo.',
-    tessera: 'state-tessera-idea',
-  },
-  {
-    num: '02',
-    title: 'Síntesis vinculada',
-    desc: 'Redacta con la tesis central y tus notas de investigación siempre a la vista.',
-    tessera: 'state-tessera-draft',
-  },
-  {
-    num: '03',
-    title: 'Diseño normativo',
-    desc: 'Compón mediante bloques limpios mientras la galerada se maqueta sola en vivo.',
-    tessera: 'state-tessera-key',
-  },
-  {
-    num: '04',
-    title: 'Auditoría de cierre',
-    desc: 'Detecta tesis ausentes, borradores pendientes o imágenes sin crédito antes de salir.',
-    tessera: 'state-tessera-draft',
-  },
-  {
-    num: '05',
-    title: 'Salida autónoma',
-    desc: 'Descarga la edición terminada en HTML5 offline, PDF editorial o respaldo JSON.',
-    tessera: 'state-tessera-ready',
-  },
-  {
-    num: '06',
-    title: 'Base multiproyecto',
-    desc: 'Arquitectura desacoplada lista para escalar a múltiples cabeceras y sistemas visuales.',
-    tessera: 'state-tessera-idea',
-  },
-];
+import { LanguageSwitcher, useI18n } from '../i18n/I18nContext';
 
 type TesseraTone = 'paper' | 'piedra' | 'verde' | 'ambar' | 'terracota' | 'ink';
 
@@ -68,10 +30,6 @@ const MOSAIC_STATES: TesseraTone[][] = [
   ['piedra', 'terracota', 'paper', 'paper', 'verde', 'piedra', 'verde', 'ambar', 'paper'],
 ];
 
-/**
- * Composición geométrica viva de 3x3 teselas que muta suavemente cada 4 segundos
- * con un ligero desfase diagonal entre celdas.
- */
 const CalmMosaicCanvas: React.FC = () => {
   const [step, setStep] = useState(0);
 
@@ -109,6 +67,7 @@ const CalmMosaicCanvas: React.FC = () => {
 };
 
 export const HomePage: React.FC = () => {
+  const { t } = useI18n();
   const mainRef = useRef<HTMLElement | null>(null);
   useMagneticButtons(mainRef);
 
@@ -134,12 +93,13 @@ export const HomePage: React.FC = () => {
     };
   }, []);
 
+  const services = t.home.services;
+
   return (
     <div
       data-theme="light"
       className="min-h-screen w-full flex flex-col bg-mos-paper text-mos-ink"
     >
-      {/* Barra superior integrada sin línea divisoria */}
       <nav aria-label="Inicio" className="mos-top-nav">
         <div className="flex items-center gap-4">
           <div className="inline-flex items-center gap-3">
@@ -150,61 +110,60 @@ export const HomePage: React.FC = () => {
           </div>
           <span className="hidden sm:inline-block opacity-30">/</span>
           <span className="hidden sm:inline-block text-[13.5px] opacity-65">
-            Producción editorial digital
+            {t.nav.subtitle}
           </span>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <div className="mos-stage-mosaic hidden md:inline-grid">
             <a href="#servicios" className="mos-stage-cell mos-stage-cell-light">
               <span className="w-2 h-2 rounded-[2px] bg-mos-piedra" aria-hidden="true" />
-              <span>Servicios</span>
+              <span>{t.nav.services}</span>
             </a>
             <a href="#estancias" className="mos-stage-cell mos-stage-cell-light">
               <span className="w-2 h-2 rounded-[2px] bg-mos-ambar" aria-hidden="true" />
-              <span>Estancias</span>
+              <span>{t.nav.stages}</span>
             </a>
             <Link to="/issue" className="mos-stage-cell mos-stage-cell-light-active">
               <span className="w-2 h-2 rounded-[2px] bg-mos-terracota" aria-hidden="true" />
-              <span>Abrir taller</span>
+              <span>{t.nav.openStudio}</span>
             </Link>
           </div>
+
+          <LanguageSwitcher />
         </div>
       </nav>
 
-      {/* Bento Grid serena a pantalla completa */}
       <main ref={mainRef} className="bento">
-        {/* FILA 1: Hero amplio (8 col) + Lienzo geométrico de teselas (4 col) */}
         <section
           style={{ gridColumn: 'span 8', gridRow: 'span 2' }}
           className="module module-lg gap-10"
         >
           <div className="space-y-6 max-w-2xl my-auto">
             <span className="mos-meta text-mos-ink/55 block">
-              MESA DE EDICIÓN · {issueCaption}
+              {t.home.deskPrefix} · {issueCaption}
             </span>
 
             <EditorialHeadline
               as="h1"
-              text="Del fragmento a la edición."
-              highlightWord="edición."
+              text={t.home.headline}
+              highlightWord={t.home.headlineHighlight}
               className="type-display text-mos-ink !text-[clamp(42px,5vw,68px)]"
             />
 
             <p className="text-[16px] leading-[26px] text-mos-ink/75 max-w-xl">
-              Un entorno tranquilo para planificar publicaciones, redactar mediante bloques
-              semánticos limpios y obtener ediciones listas para web o papel sin ruido visual.
+              {t.home.lead}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-6">
             <MagneticPillLink to="/issue" variant="primary">
-              <span>Entrar a la mesa editorial</span>
+              <span>{t.home.ctaPrimary}</span>
               <ArrowRight className="w-4 h-4" />
             </MagneticPillLink>
 
             <Link to="/issue/export" className="btn-tertiary">
-              <span>Ver pliego de muestra</span>
+              <span>{t.home.ctaSample}</span>
             </Link>
           </div>
         </section>
@@ -214,22 +173,18 @@ export const HomePage: React.FC = () => {
           className="module gap-6"
         >
           <CalmMosaicCanvas />
-          <p className="type-quote text-mos-ink/70">
-            «Cada bloque es una tesela; la edición terminada, el mosaico.»
-          </p>
+          <p className="type-quote text-mos-ink/70">{t.home.mosaicQuote}</p>
         </aside>
 
-        {/* FILA 2: Carrusel en desplazamiento continuo e infinito (pausa suave al pasar el cursor) */}
         <section
           id="servicios"
           style={{ gridColumn: 'span 12' }}
-          aria-label="Servicios de Mossaico"
+          aria-label={t.home.servicesAria}
           className="mos-marquee-viewport py-1 min-w-0"
         >
           <div className="mos-marquee-track">
-            {/* Grupo primario */}
             <div className="mos-marquee-group">
-              {SERVICES.map((srv) => (
+              {services.map((srv) => (
                 <article
                   key={`a-${srv.num}`}
                   className="module mos-marquee-card min-h-[210px] gap-8"
@@ -249,9 +204,8 @@ export const HomePage: React.FC = () => {
               ))}
             </div>
 
-            {/* Grupo gemelo para bucle continuo sin corte */}
             <div className="mos-marquee-group" aria-hidden="true">
-              {SERVICES.map((srv) => (
+              {services.map((srv) => (
                 <article
                   key={`b-${srv.num}`}
                   className="module mos-marquee-card min-h-[210px] gap-8"
@@ -273,7 +227,6 @@ export const HomePage: React.FC = () => {
           </div>
         </section>
 
-        {/* FILA 3: Recorrido limpio en una sola pieza horizontal de 3 estancias (12 columnas) */}
         <section
           id="estancias"
           style={{ gridColumn: 'span 12', gridRow: 'span 1' }}
@@ -285,13 +238,13 @@ export const HomePage: React.FC = () => {
               className="p-8 flex flex-col justify-between gap-4 hover:bg-mos-paper/50 transition-colors group"
             >
               <div className="flex items-center justify-between">
-                <span className="mos-meta text-mos-ink/50">ESTANCIA 01</span>
+                <span className="mos-meta text-mos-ink/50">{t.home.stage1Tag}</span>
                 <ArrowRight className="w-4 h-4 text-mos-ink/40 group-hover:text-mos-terracota transition-colors" />
               </div>
               <div>
-                <h3 className="type-module text-mos-ink">Pauta</h3>
+                <h3 className="type-module text-mos-ink">{t.home.stage1Title}</h3>
                 <p className="text-[14px] leading-[22px] text-mos-ink/70 mt-1">
-                  Sumario, orden y estado de cada pieza.
+                  {t.home.stage1Desc}
                 </p>
               </div>
             </Link>
@@ -301,13 +254,13 @@ export const HomePage: React.FC = () => {
               className="p-8 flex flex-col justify-between gap-4 hover:bg-mos-paper/50 transition-colors group"
             >
               <div className="flex items-center justify-between">
-                <span className="mos-meta text-mos-ink/50">ESTANCIA 02</span>
+                <span className="mos-meta text-mos-ink/50">{t.home.stage2Tag}</span>
                 <ArrowRight className="w-4 h-4 text-mos-ink/40 group-hover:text-mos-terracota transition-colors" />
               </div>
               <div>
-                <h3 className="type-module text-mos-ink">Taller</h3>
+                <h3 className="type-module text-mos-ink">{t.home.stage2Title}</h3>
                 <p className="text-[14px] leading-[22px] text-mos-ink/70 mt-1">
-                  Síntesis, bloques modulares y vista viva.
+                  {t.home.stage2Desc}
                 </p>
               </div>
             </Link>
@@ -317,13 +270,13 @@ export const HomePage: React.FC = () => {
               className="p-8 flex flex-col justify-between gap-4 hover:bg-mos-paper/50 transition-colors group"
             >
               <div className="flex items-center justify-between">
-                <span className="mos-meta text-mos-ink/50">ESTANCIA 03</span>
+                <span className="mos-meta text-mos-ink/50">{t.home.stage3Tag}</span>
                 <ArrowRight className="w-4 h-4 text-mos-ink/40 group-hover:text-mos-terracota transition-colors" />
               </div>
               <div>
-                <h3 className="type-module text-mos-ink">Auditoría</h3>
+                <h3 className="type-module text-mos-ink">{t.home.stage3Title}</h3>
                 <p className="text-[14px] leading-[22px] text-mos-ink/70 mt-1">
-                  Revisión de cierre y exportación final.
+                  {t.home.stage3Desc}
                 </p>
               </div>
             </Link>
@@ -331,9 +284,8 @@ export const HomePage: React.FC = () => {
         </section>
       </main>
 
-      {/* Colofón mínimo sobre el papel sin caja adicional */}
       <footer className="px-8 pb-6 flex flex-wrap items-center justify-between gap-4 text-[13px] text-mos-ink/55">
-        <span>Mossaico — Sistema editorial Normativo</span>
+        <span>{t.home.footerText}</span>
         <span className="mos-meta !text-[11px]">HTML5 · PDF · JSON</span>
       </footer>
     </div>
